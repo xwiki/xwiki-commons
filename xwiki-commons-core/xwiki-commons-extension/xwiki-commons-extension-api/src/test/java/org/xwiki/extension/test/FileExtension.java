@@ -24,7 +24,6 @@ import java.io.UnsupportedEncodingException;
 import org.apache.commons.lang3.StringUtils;
 import org.xwiki.extension.AbstractExtension;
 import org.xwiki.extension.Extension;
-import org.xwiki.extension.repository.internal.local.DefaultLocalExtensionFile;
 
 public class FileExtension extends AbstractExtension
 {
@@ -33,7 +32,7 @@ public class FileExtension extends AbstractExtension
         super(repository, extension);
 
         if (StringUtils.isNotEmpty(getType())) {
-            setFile(new DefaultLocalExtensionFile(getFileExtensionRepository().getFile(getId(), getType())));
+            setFile(new FileExtensionFile(getFileExtensionRepository().getFile(getId(), getType())));
         }
     }
 
