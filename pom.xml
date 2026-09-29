@@ -152,7 +152,7 @@
     <jacoco.version>0.8.14</jacoco.version>
 
     <!-- Checkstyle -->
-    <checkstyle.version>14.1.0</checkstyle.version>
+    <checkstyle.version>14.3.0</checkstyle.version>
 
     <!-- Spoon -->
     <spoon.version>11.3.0</spoon.version>
