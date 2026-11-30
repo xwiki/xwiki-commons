@@ -76,7 +76,7 @@ class RevapiIgnoreVersionCheckTest
     @Test
     void withVersionOnTheGroup() throws Exception
     {
-        setRevapiPom(group("<attachments><versions>18.10.0-rc-1</versions></attachments>", REMOVED_METHOD));
+        setRevapiPom(group(versions("18.10.0-rc-1"), REMOVED_METHOD));
 
         assertDoesNotThrow(this.rule::execute);
     }
@@ -84,7 +84,7 @@ class RevapiIgnoreVersionCheckTest
     @Test
     void withVersionOnTheItem() throws Exception
     {
-        setRevapiPom(group("", item("<attachments><versions>18.10.0</versions></attachments>")));
+        setRevapiPom(group("", item(versions("18.10.0"))));
 
         assertDoesNotThrow(this.rule::execute);
     }
@@ -92,8 +92,7 @@ class RevapiIgnoreVersionCheckTest
     @Test
     void withBackportVersions() throws Exception
     {
-        setRevapiPom(group("<attachments><versions>18.10.0-rc-1, 18.4.7,17.10.14</versions></attachments>",
-            REMOVED_METHOD));
+        setRevapiPom(group(versions("18.10.0-rc-1, 18.4.7,17.10.14"), REMOVED_METHOD));
 
         assertDoesNotThrow(this.rule::execute);
     }
@@ -106,9 +105,9 @@ class RevapiIgnoreVersionCheckTest
         EnforcerRuleException exception = assertThrows(EnforcerRuleException.class, this.rule::execute);
 
         assertTrue(exception.getMessage().contains(
-            "- java.method.removed old [method void org.xwiki.Foo::bar()]: no [versions] attachment"));
+            "- java.method.removed old [method void org.xwiki.Foo::bar()]: no [observedInVersions] attachment"));
         // The message tells what to add, with the version of the current branch.
-        assertTrue(exception.getMessage().contains("<versions>18.10.0</versions>"));
+        assertTrue(exception.getMessage().contains("<observedInVersions>18.10.0</observedInVersions>"));
     }
 
     @ParameterizedTest
@@ -121,7 +120,7 @@ class RevapiIgnoreVersionCheckTest
     })
     void withRejectedVersions(String versions, String expectedError) throws Exception
     {
-        setRevapiPom(group("<attachments><versions>" + versions + "</versions></attachments>", REMOVED_METHOD));
+        setRevapiPom(group(versions(versions), REMOVED_METHOD));
 
         EnforcerRuleException exception = assertThrows(EnforcerRuleException.class, this.rule::execute);
 
@@ -131,8 +130,7 @@ class RevapiIgnoreVersionCheckTest
     @Test
     void itemVersionTakesPrecedenceOverTheGroupOne() throws Exception
     {
-        setRevapiPom(group("<attachments><versions>18.10.0</versions></attachments>",
-            item("<attachments><versions>18.4.7</versions></attachments>")));
+        setRevapiPom(group(versions("18.10.0"), item(versions("18.4.7"))));
 
         EnforcerRuleException exception = assertThrows(EnforcerRuleException.class, this.rule::execute);
 
@@ -142,7 +140,7 @@ class RevapiIgnoreVersionCheckTest
     @Test
     void reportsEveryInvalidDifference() throws Exception
     {
-        setRevapiPom(group("<attachments><versions>18.10.0</versions></attachments>", REMOVED_METHOD)
+        setRevapiPom(group(versions("18.10.0"), REMOVED_METHOD)
             + group("", """
                 <item>
                   <code>java.class.removed</code>
@@ -181,14 +179,14 @@ class RevapiIgnoreVersionCheckTest
 
         EnforcerRuleException exception = assertThrows(EnforcerRuleException.class, this.rule::execute);
 
-        assertEquals(2, exception.getMessage().split("no \\[versions\\] attachment").length - 1);
+        assertEquals(2, exception.getMessage().split("no \\[observedInVersions\\] attachment").length - 1);
     }
 
     @Test
     void withoutPreviousVersion() throws Exception
     {
         this.rule.setPreviousVersion(null);
-        setRevapiPom(group("<attachments><versions>18.10.0</versions></attachments>", REMOVED_METHOD));
+        setRevapiPom(group(versions("18.10.0"), REMOVED_METHOD));
 
         EnforcerRuleException exception = assertThrows(EnforcerRuleException.class, this.rule::execute);
 
@@ -200,7 +198,7 @@ class RevapiIgnoreVersionCheckTest
     void withUndefinedPreviousVersionProperty() throws Exception
     {
         this.rule.setPreviousVersion("${xwiki.compatibility.previous.version}");
-        setRevapiPom(group("<attachments><versions>18.10.0</versions></attachments>", REMOVED_METHOD));
+        setRevapiPom(group(versions("18.10.0"), REMOVED_METHOD));
 
         EnforcerRuleException exception = assertThrows(EnforcerRuleException.class, this.rule::execute);
 
@@ -212,6 +210,11 @@ class RevapiIgnoreVersionCheckTest
     {
         return "<revapi.differences>" + groupProperties + "<differences>" + items
             + "</differences></revapi.differences>";
+    }
+
+    private static String versions(String versions)
+    {
+        return "<attachments><observedInVersions>" + versions + "</observedInVersions></attachments>";
     }
 
     private static String item(String itemProperties)

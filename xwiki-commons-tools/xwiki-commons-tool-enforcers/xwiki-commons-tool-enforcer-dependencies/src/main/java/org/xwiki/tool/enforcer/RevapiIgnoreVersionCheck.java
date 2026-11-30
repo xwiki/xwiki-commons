@@ -48,7 +48,7 @@ import org.codehaus.plexus.util.xml.Xpp3Dom;
  * &lt;revapi.differences&gt;
  *   &lt;justification&gt;...&lt;/justification&gt;
  *   &lt;attachments&gt;
- *     &lt;versions&gt;18.10.0-rc-1,18.4.7&lt;/versions&gt;
+ *     &lt;observedInVersions&gt;18.10.0-rc-1,18.4.7&lt;/observedInVersions&gt;
  *   &lt;/attachments&gt;
  *   &lt;differences&gt;
  *     &lt;item&gt;...&lt;/item&gt;
@@ -101,13 +101,13 @@ public class RevapiIgnoreVersionCheck extends AbstractPomCheck
      */
     private static final Pattern VERSION_PATTERN = Pattern.compile("\\d++(?:\\.\\d++)++(?:-[a-z]++-\\d++)?+");
 
-    private String attachmentKey = "versions";
+    private String attachmentKey = "observedInVersions";
 
     private String previousVersion;
 
     /**
      * @param attachmentKey the name of the attachment holding the comma-separated list of target versions
-     *     ({@code versions} by default)
+     *     ({@code observedInVersions} by default)
      */
     public void setAttachmentKey(String attachmentKey)
     {
