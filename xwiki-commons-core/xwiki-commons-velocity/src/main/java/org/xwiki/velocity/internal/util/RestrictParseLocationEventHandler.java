@@ -34,7 +34,9 @@ import org.slf4j.LoggerFactory;
  */
 public class RestrictParseLocationEventHandler implements IncludeEventHandler
 {
-    /** Logging helper object. */
+    /**
+     * Logging helper object.
+     */
     private static final Logger LOGGER = LoggerFactory.getLogger(RestrictParseLocationEventHandler.class);
 
     /**

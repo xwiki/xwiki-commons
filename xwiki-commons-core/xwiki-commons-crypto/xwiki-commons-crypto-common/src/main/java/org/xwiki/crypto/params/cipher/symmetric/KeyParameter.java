@@ -27,7 +27,9 @@ package org.xwiki.crypto.params.cipher.symmetric;
  */
 public class KeyParameter implements SymmetricCipherParameters
 {
-    /** A encryption key. */
+    /**
+     * A encryption key.
+     */
     private final byte[] key;
 
     /**

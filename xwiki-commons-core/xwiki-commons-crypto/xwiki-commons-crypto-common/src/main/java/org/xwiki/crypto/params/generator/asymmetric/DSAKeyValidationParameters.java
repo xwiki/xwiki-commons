@@ -27,16 +27,24 @@ package org.xwiki.crypto.params.generator.asymmetric;
  */
 public class DSAKeyValidationParameters extends DHKeyValidationParameters
 {
-    /** Definition of the usage of the key for FIPS186.3. */
+    /**
+     * Definition of the usage of the key for FIPS186.3.
+     */
     public enum Usage
     {
-        /** Digital signature usage. */
+        /**
+         * Digital signature usage.
+         */
         DIGITAL_SIGNATURE,
 
-        /** Key exchange usage. */
+        /**
+         * Key exchange usage.
+         */
         KEY_ESTABLISHMENT,
 
-        /** Any usage. */
+        /**
+         * Any usage.
+         */
         ANY
     }
 

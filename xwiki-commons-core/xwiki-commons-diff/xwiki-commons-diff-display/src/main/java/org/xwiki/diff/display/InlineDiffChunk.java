@@ -38,10 +38,14 @@ public class InlineDiffChunk<E>
      */
     public enum Type
     {
-        /** A chunk that has been added. All the elements that form this chunk have been added. */
+        /**
+         * A chunk that has been added. All the elements that form this chunk have been added.
+         */
         ADDED,
 
-        /** A chunk that has been removed. All the elements that form this chunk have been added. */
+        /**
+         * A chunk that has been removed. All the elements that form this chunk have been added.
+         */
         DELETED,
 
         /**

@@ -38,7 +38,9 @@ import org.xwiki.crypto.params.cipher.symmetric.RC2KeyParameters;
 @Singleton
 public class BcRc2CbcPaddedCipherFactory extends AbstractBcCbcPaddedCipherFactory
 {
-    /** Supported key sizes for this Cipher. RC2 support up to 128 bytes, but we limit here to 64 since more is rare. */
+    /**
+     * Supported key sizes for this Cipher. RC2 support up to 128 bytes, but we limit here to 64 since more is rare.
+     */
     private static final int[] KEY_SIZES = newKeySizeArray(1, 64, 1);
 
     @Override

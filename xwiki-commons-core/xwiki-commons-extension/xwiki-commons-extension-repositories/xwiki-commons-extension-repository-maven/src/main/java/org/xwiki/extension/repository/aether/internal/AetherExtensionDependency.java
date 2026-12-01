@@ -36,7 +36,9 @@ import org.xwiki.extension.version.internal.DefaultVersionConstraint;
  */
 public class AetherExtensionDependency extends DefaultMavenExtensionDependency
 {
-    /** The property key under which the Aether dependency is stored. */
+    /**
+     * The property key under which the Aether dependency is stored.
+     */
     public static final String PKEY_AETHER_DEPENDENCY = "aether.Dependency";
 
     /**

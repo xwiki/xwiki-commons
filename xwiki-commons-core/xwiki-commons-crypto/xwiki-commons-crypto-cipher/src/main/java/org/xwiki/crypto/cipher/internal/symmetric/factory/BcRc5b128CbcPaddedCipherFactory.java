@@ -44,7 +44,9 @@ import org.xwiki.crypto.params.cipher.symmetric.RC5KeyParameters;
 @Named("RC5-64/CBC/PKCS7Padding")
 public class BcRc5b128CbcPaddedCipherFactory extends AbstractBcCbcPaddedCipherFactory
 {
-    /** Supported key sizes for this Cipher. RC5 support any size up to 256 bytes, but we limit multiple of 64bits. */
+    /**
+     * Supported key sizes for this Cipher. RC5 support any size up to 256 bytes, but we limit multiple of 64bits.
+     */
     private static final int[] KEY_SIZES = newKeySizeArray(0, 256, 8);
 
     @Override

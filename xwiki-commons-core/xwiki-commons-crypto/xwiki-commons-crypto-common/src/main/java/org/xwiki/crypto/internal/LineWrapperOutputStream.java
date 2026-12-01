@@ -31,16 +31,24 @@ import java.io.OutputStream;
  */
 public class LineWrapperOutputStream extends FilterOutputStream
 {
-    /** New line bytes used to wrap lines. */
+    /**
+     * New line bytes used to wrap lines.
+     */
     private static final byte[] NEWLINE = System.getProperty("line.separator", "\n").getBytes();
 
-    /** A one byte buffer to optimize one byte writing. */
+    /**
+     * A one byte buffer to optimize one byte writing.
+     */
     private byte[] oneByte = new byte[1];
 
-    /** The count of bytes at which wrapping should occur. */
+    /**
+     * The count of bytes at which wrapping should occur.
+     */
     private final int wrapAt;
 
-    /** The count of bytes on the last written line. */
+    /**
+     * The count of bytes on the last written line.
+     */
     private int count;
 
     /**

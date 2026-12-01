@@ -29,10 +29,14 @@ import org.xwiki.filter.utils.FilterStreamConstants;
  */
 public class ExpectTestConfiguration extends HashMap<String, String> implements Cloneable
 {
-    /** The identifier of the filter stream type expected as output. */
+    /**
+     * The identifier of the filter stream type expected as output.
+     */
     public final String typeId;
 
-    /** The content expected as output. */
+    /**
+     * The content expected as output.
+     */
     public final String buffer;
 
     /**

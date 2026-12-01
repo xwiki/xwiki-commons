@@ -65,10 +65,14 @@ import org.apache.velocity.util.introspection.VelPropertySet;
 @Deprecated(since = "8.0M1")
 public class LinkingUberspector extends UberspectImpl implements Uberspect, RuntimeServicesAware
 {
-    /** The key of the parameter that allows defining the array of uberspectors. */
+    /**
+     * The key of the parameter that allows defining the array of uberspectors.
+     */
     public static final String UBERSPECT_ARRAY_CLASSNAMES = "runtime.introspector.uberspect.arrayClasses";
 
-    /** The array of uberspectors to use. */
+    /**
+     * The array of uberspectors to use.
+     */
     private List<Uberspect> uberspectors;
 
     /**

@@ -39,7 +39,9 @@ import org.xwiki.crypto.internal.LineWrapperOutputStream;
  */
 public abstract class AbstractBinaryStringEncoder implements BinaryStringEncoder
 {
-    /** Charset used for String <-> byte[] conversion. */
+    /**
+     * Charset used for String <-> byte[] conversion.
+     */
     private static final Charset CHARSET = StandardCharsets.UTF_8;
 
     abstract InternalBinaryStringEncoder getEncoder();

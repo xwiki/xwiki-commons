@@ -39,10 +39,14 @@ public class RegexEventFilter implements EventFilter, Serializable
      */
     private static final long serialVersionUID = 1L;
 
-    /** The regular expression, as a string. */
+    /**
+     * The regular expression, as a string.
+     */
     private final String filter;
 
-    /** The regular expression, as a regexp Pattern object. */
+    /**
+     * The regular expression, as a regexp Pattern object.
+     */
     private final Pattern pattern;
 
     /**

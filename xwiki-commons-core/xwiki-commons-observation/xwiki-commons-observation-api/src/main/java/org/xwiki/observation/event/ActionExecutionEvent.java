@@ -38,7 +38,9 @@ public class ActionExecutionEvent implements Event, Serializable
      */
     private static final long serialVersionUID = 1L;
 
-    /** The name of the executed action. */
+    /**
+     * The name of the executed action.
+     */
     private String actionName;
 
     /**

@@ -32,19 +32,29 @@ import org.xwiki.crypto.params.generator.symmetric.GenericKeyGenerationParameter
  */
 public class RSAKeyGenerationParameters extends GenericKeyGenerationParameters implements KeyGenerationParameters
 {
-    /** Default value for the public exponent. */
+    /**
+     * Default value for the public exponent.
+     */
     private static final BigInteger DEFAULT_PUBLIC_EXPONENT = BigInteger.valueOf(0x10001);
 
-    /** Default certainty value for prime evaluation. */
+    /**
+     * Default certainty value for prime evaluation.
+     */
     private static final int DEFAULT_CERTAINTY = 12;
 
-    /** Default key strength. */
+    /**
+     * Default key strength.
+     */
     private static final int DEFAULT_STRENGTH = 256;
 
-    /** Current public exponent. */
+    /**
+     * Current public exponent.
+     */
     private final BigInteger publicExponent;
 
-    /** Current certainty for prime evaluation. */
+    /**
+     * Current certainty for prime evaluation.
+     */
     private final int certainty;
 
     /**

@@ -29,13 +29,19 @@ import org.xwiki.observation.event.filter.EventFilter;
  */
 public abstract class AbstractCancelableEvent extends AbstractFilterableEvent implements CancelableEvent
 {
-    /** Serial version ID. Increment only if the <i>serialized</i> version of this class changes. */
+    /**
+     * Serial version ID. Increment only if the <i>serialized</i> version of this class changes.
+     */
     private static final long serialVersionUID = 1L;
 
-    /** Flag storing the state of this event. */
+    /**
+     * Flag storing the state of this event.
+     */
     private boolean canceled;
 
-    /** The reason why the event was canceled. */
+    /**
+     * The reason why the event was canceled.
+     */
     private String reason;
 
     /**

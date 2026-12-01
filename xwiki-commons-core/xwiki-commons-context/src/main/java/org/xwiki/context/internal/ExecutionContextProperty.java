@@ -32,10 +32,14 @@ import java.lang.reflect.InvocationTargetException;
  */
 public class ExecutionContextProperty implements Cloneable
 {
-    /** The key that is the name of this property in the execution context. */
+    /**
+     * The key that is the name of this property in the execution context.
+     */
     private final String key;
 
-    /** This is the actual property value. */
+    /**
+     * This is the actual property value.
+     */
     private Object value;
 
     /**
@@ -43,7 +47,9 @@ public class ExecutionContextProperty implements Cloneable
      */
     private final boolean cloneValue;
 
-    /** Controls whether the value of this property is final. */
+    /**
+     * Controls whether the value of this property is final.
+     */
     private final boolean isFinal;
 
     /**
@@ -53,7 +59,9 @@ public class ExecutionContextProperty implements Cloneable
      */
     private final boolean inherited;
 
-    /** Indicate that the value may not be {@code null}. */
+    /**
+     * Indicate that the value may not be {@code null}.
+     */
     private final boolean nonNull;
 
     /**
@@ -61,7 +69,9 @@ public class ExecutionContextProperty implements Cloneable
      */
     private final Class<?> type;
 
-    /** @see #isClonedFrom(ExecutionContextProperty) */
+    /**
+     * @see #isClonedFrom(ExecutionContextProperty)
+     */
     private WeakReference<ExecutionContextProperty> clonedFrom;
 
     /**
@@ -116,25 +126,33 @@ public class ExecutionContextProperty implements Cloneable
         this.value = value;
     }
 
-    /** @return The object value. */
+    /**
+     * @return The object value.
+     */
     public Object getValue()
     {
         return this.value;
     }
 
-    /** @return The key of this property. */
+    /**
+     * @return The key of this property.
+     */
     public String getKey()
     {
         return this.key;
     }
 
-    /** @return wether this property is final or not. */
+    /**
+     * @return wether this property is final or not.
+     */
     public boolean isFinal()
     {
         return this.isFinal;
     }
 
-    /** @return wether this property should be inherited across execution contexts or not. */
+    /**
+     * @return wether this property should be inherited across execution contexts or not.
+     */
     public boolean isInherited()
     {
         return this.inherited;

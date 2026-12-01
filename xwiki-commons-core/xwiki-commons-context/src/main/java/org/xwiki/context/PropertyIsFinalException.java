@@ -27,10 +27,14 @@ package org.xwiki.context;
  */
 public class PropertyIsFinalException extends RuntimeException
 {
-    /** The serial version uid. */
+    /**
+     * The serial version uid.
+     */
     private static final long serialVersionUID = 1L;
 
-    /** @param key The key of the property in question. */
+    /**
+     * @param key The key of the property in question.
+     */
     public PropertyIsFinalException(String key)
     {
         super(String.format("The value of property [%s] is final.", key));

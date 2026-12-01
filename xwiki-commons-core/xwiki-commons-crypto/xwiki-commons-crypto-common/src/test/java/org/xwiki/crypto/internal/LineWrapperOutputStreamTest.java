@@ -28,7 +28,9 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 class LineWrapperOutputStreamTest
 {
-    /** New line bytes used to wrap lines */
+    /**
+     * New line bytes used to wrap lines
+     */
     private static final String NEWLINE = System.getProperty("line.separator", "\n");
 
     @Test

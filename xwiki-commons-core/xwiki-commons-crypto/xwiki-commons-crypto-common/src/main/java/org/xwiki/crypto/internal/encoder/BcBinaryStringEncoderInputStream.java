@@ -32,25 +32,39 @@ import java.io.InputStream;
  */
 class BcBinaryStringEncoderInputStream extends FilterInputStream
 {
-    /** Number of bytes of binary data that is produced from {@code charSize} chars of encoded data. */
+    /**
+     * Number of bytes of binary data that is produced from {@code charSize} chars of encoded data.
+     */
     private final int blockSize;
 
-    /** Number of bytes of string data that should be decoded together. */
+    /**
+     * Number of bytes of string data that should be decoded together.
+     */
     private final int charSize;
 
-    /** A one byte buffer to optimize one byte writing. */
+    /**
+     * A one byte buffer to optimize one byte writing.
+     */
     private byte[] oneByte = new byte[1];
 
-    /** An overflow buffer to collate data read in advance. */
+    /**
+     * An overflow buffer to collate data read in advance.
+     */
     private byte[] ofBuf;
 
-    /** Current offset in byte of valid data in the overflow buffer. */
+    /**
+     * Current offset in byte of valid data in the overflow buffer.
+     */
     private int ofOff;
 
-    /** Current length in byte of valid data in the overflow buffer. */
+    /**
+     * Current length in byte of valid data in the overflow buffer.
+     */
     private int ofLen;
 
-    /** Encoder used to decode data. */
+    /**
+     * Encoder used to decode data.
+     */
     private final InternalBinaryStringEncoder encoder;
 
     /**
@@ -58,16 +72,24 @@ class BcBinaryStringEncoderInputStream extends FilterInputStream
      */
     class InputBuffer
     {
-        /** Buffer to containing read data. */
+        /**
+         * Buffer to containing read data.
+         */
         private byte[] buf;
 
-        /** Length in bytes of valid data in the buffer. */
+        /**
+         * Length in bytes of valid data in the buffer.
+         */
         private int bufLen;
 
-        /** Count in bytes of blanks chars in the buffer. */
+        /**
+         * Count in bytes of blanks chars in the buffer.
+         */
         private int bcount;
 
-        /** Count in bytes of blanks chars read during the last read operation. */
+        /**
+         * Count in bytes of blanks chars read during the last read operation.
+         */
         private int rblank;
 
         /**

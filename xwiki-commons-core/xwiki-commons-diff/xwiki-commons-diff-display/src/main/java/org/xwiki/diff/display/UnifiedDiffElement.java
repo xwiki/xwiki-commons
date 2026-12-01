@@ -42,13 +42,19 @@ public class UnifiedDiffElement<E, F>
      */
     public enum Type
     {
-        /** An element that was added. */
+        /**
+         * An element that was added.
+         */
         ADDED('+'),
 
-        /** An element that was removed. */
+        /**
+         * An element that was removed.
+         */
         DELETED('-'),
 
-        /** An element that was left unmodified. This type of elements show the context where a change was made. */
+        /**
+         * An element that was left unmodified. This type of elements show the context where a change was made.
+         */
         CONTEXT(' ');
 
         /**

@@ -35,7 +35,9 @@ import org.xwiki.context.internal.ExecutionContextProperty;
  */
 public class ExecutionContext
 {
-    /** Logger object. */
+    /**
+     * Logger object.
+     */
     private static final Logger LOGGER = LoggerFactory.getLogger(ExecutionContext.class);
 
     /**
@@ -205,25 +207,39 @@ public class ExecutionContext
     public final class DeclarationBuilder
     {
 
-        /** @see ExecutionContextProperty#key */
+        /**
+         * @see ExecutionContextProperty#key
+         */
         private final String key;
 
-        /** @see ExecutionContextProperty#value */
+        /**
+         * @see ExecutionContextProperty#value
+         */
         private Object value;
 
-        /** @see ExecutionContextProperty#cloneValue */
+        /**
+         * @see ExecutionContextProperty#cloneValue
+         */
         private boolean cloneValue;
 
-        /** @see ExecutionContextProperty#isFinal */
+        /**
+         * @see ExecutionContextProperty#isFinal
+         */
         private boolean isFinal;
 
-        /** @see ExecutionContextProperty#inherited */
+        /**
+         * @see ExecutionContextProperty#inherited
+         */
         private boolean inherited;
 
-        /** @see ExecutionContextProperty#nonNull */
+        /**
+         * @see ExecutionContextProperty#nonNull
+         */
         private boolean nonNull;
 
-        /** @see ExecutionContextProperty#type */
+        /**
+         * @see ExecutionContextProperty#type
+         */
         private Class<?> type;
 
         /**

@@ -37,7 +37,9 @@ import org.xwiki.crypto.params.cipher.symmetric.KeyParameter;
 @Singleton
 public class BcDesCbcPaddedCipherFactory extends AbstractBcCbcPaddedCipherFactory
 {
-    /** Supported key sizes for this Cipher. */
+    /**
+     * Supported key sizes for this Cipher.
+     */
     private static final int[] KEY_SIZES = new int[] { 8 };
 
     @Override

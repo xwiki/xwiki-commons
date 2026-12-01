@@ -26,7 +26,9 @@ package org.xwiki.context;
  */
 public class ExecutionContextException extends Exception
 {
-    /** The serial version uid. */
+    /**
+     * The serial version uid.
+     */
     private static final long serialVersionUID = 1L;
 
     /**

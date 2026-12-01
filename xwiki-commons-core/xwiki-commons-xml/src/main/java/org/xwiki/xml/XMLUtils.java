@@ -126,66 +126,104 @@ public final class XMLUtils
         }
     }
 
-    /** Logging helper object. */
+    /**
+     * Logging helper object.
+     */
     private static final Logger LOGGER = LoggerFactory.getLogger(XMLUtils.class);
 
-    /** XML encoding of the "ampersand" character. */
+    /**
+     * XML encoding of the "ampersand" character.
+     */
     private static final String AMP = "&#38;";
 
-    /** Regular expression recognizing XML-escaped "ampersand" characters. */
+    /**
+     * Regular expression recognizing XML-escaped "ampersand" characters.
+     */
     private static final Pattern AMP_PATTERN = Pattern.compile("&(?:amp|#0*+38|#x0*+26);");
 
-    /** XML encoding of the "single quote" character. */
+    /**
+     * XML encoding of the "single quote" character.
+     */
     private static final String APOS = "&#39;";
 
-    /** Regular expression recognizing XML-escaped "single quote" characters. */
+    /**
+     * Regular expression recognizing XML-escaped "single quote" characters.
+     */
     private static final Pattern APOS_PATTERN = Pattern.compile("&(?:apos|#0*+39|#x0*+27);");
 
-    /** XML encoding of the "double quote" character. */
+    /**
+     * XML encoding of the "double quote" character.
+     */
     private static final String QUOT = "&#34;";
 
-    /** Regular expression recognizing XML-escaped "double quote" characters. */
+    /**
+     * Regular expression recognizing XML-escaped "double quote" characters.
+     */
     private static final Pattern QUOT_PATTERN = Pattern.compile("&(?:quot|#0*+34|#x0*+22);");
 
-    /** XML encoding of the "left curly bracket". */
+    /**
+     * XML encoding of the "left curly bracket".
+     */
     private static final String LCURL = "&#123;";
 
-    /** Regular expression recognizing XML-escaped "left curly bracket" characters. */
+    /**
+     * Regular expression recognizing XML-escaped "left curly bracket" characters.
+     */
     private static final Pattern LCURL_PATTERN = Pattern.compile("&(?:#0*+123|#x0*+7[bB]);");
 
-    /** XML encoding of the "less than" character. */
+    /**
+     * XML encoding of the "less than" character.
+     */
     private static final String LT = "&#60;";
 
-    /** Regular expression recognizing XML-escaped "less than" characters. */
+    /**
+     * Regular expression recognizing XML-escaped "less than" characters.
+     */
     private static final Pattern LT_PATTERN = Pattern.compile("&(?:lt|#0*+60|#x0*+3[cC]);");
 
-    /** XML encoding of the "greater than" character. */
+    /**
+     * XML encoding of the "greater than" character.
+     */
     private static final String GT = "&#62;";
 
-    /** Regular expression recognizing XML-escaped "greater than" characters. */
+    /**
+     * Regular expression recognizing XML-escaped "greater than" characters.
+     */
     private static final Pattern GT_PATTERN = Pattern.compile("&(?:gt|#0*+62|#x0*+3[eE]);");
 
     private static final char[] ELEMENT_SYNTAX = new char[] {'<', '&'};
 
-    /** Helper object for manipulating DOM Level 3 Load and Save APIs. */
+    /**
+     * Helper object for manipulating DOM Level 3 Load and Save APIs.
+     */
     private static final DOMImplementationLS LS_IMPL;
 
-    /** Xerces configuration parameter for disabling fetching and checking XMLs against their DTD. */
+    /**
+     * Xerces configuration parameter for disabling fetching and checking XMLs against their DTD.
+     */
     private static final String DISABLE_DTD_PARAM = "http://apache.org/xml/features/nonvalidating/load-external-dtd";
 
-    /** Xerces configuration parameter for prevent DOCTYPE definition. */
+    /**
+     * Xerces configuration parameter for prevent DOCTYPE definition.
+     */
     private static final String DISABLE_EXTERNAL_DOCTYPE_DECLARATION =
         "http://apache.org/xml/features/disallow-doctype-decl";
 
-    /** Xerces configuration parameter for disabling inserting entities defined in external files. */
+    /**
+     * Xerces configuration parameter for disabling inserting entities defined in external files.
+     */
     private static final String DISABLE_EXTERNAL_PARAMETER_ENTITIES =
         "http://xml.org/sax/features/external-parameter-entities";
 
-    /** Xerces configuration parameter for disabling inserting entities defined in external files. */
+    /**
+     * Xerces configuration parameter for disabling inserting entities defined in external files.
+     */
     private static final String DISABLE_EXTERNAL_GENERAL_ENTITIES =
         "http://xml.org/sax/features/external-general-entities";
 
-    /** Helper to log expected errors at an appropriate level. */
+    /**
+     * Helper to log expected errors at an appropriate level.
+     */
     private static final ErrorListener RELAXED_ERROR_LISTENER = new RelaxedErrorListener();
 
     private static final String NEWLINE = "\n";

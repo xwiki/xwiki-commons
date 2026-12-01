@@ -44,16 +44,24 @@ import org.bouncycastle.operator.RuntimeOperatorException;
  */
 public class BcSigner implements org.xwiki.crypto.signer.Signer, ContentSigner, ContentVerifier
 {
-    /** The underlying signer. */
+    /**
+     * The underlying signer.
+     */
     protected final Signer signer;
 
-    /** The underlying signer. */
+    /**
+     * The underlying signer.
+     */
     protected final String signerAlgorithm;
 
-    /** True if the signer is initialized for signing. */
+    /**
+     * True if the signer is initialized for signing.
+     */
     protected final boolean forSigning;
 
-    /** Algorithm identifier of this signer ASN.1 encoded. */
+    /**
+     * Algorithm identifier of this signer ASN.1 encoded.
+     */
     protected AlgorithmIdentifier signerAlgorithmIdentifier;
 
     /**

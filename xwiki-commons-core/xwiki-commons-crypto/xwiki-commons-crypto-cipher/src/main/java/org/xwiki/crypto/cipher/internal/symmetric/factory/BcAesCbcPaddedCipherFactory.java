@@ -38,7 +38,9 @@ import org.xwiki.component.annotation.Component;
 @Singleton
 public class BcAesCbcPaddedCipherFactory extends AbstractBcCbcPaddedCipherFactory
 {
-    /** Supported key sizes for this Cipher. */
+    /**
+     * Supported key sizes for this Cipher.
+     */
     private static final int[] KEY_SIZES = newKeySizeArray(16, 32, 8);
 
     @Override

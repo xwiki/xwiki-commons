@@ -59,7 +59,9 @@ import org.apache.velocity.util.introspection.Uberspect;
 @Deprecated(since = "8.0M1")
 public class ChainingUberspector extends AbstractChainableUberspector implements Uberspect, RuntimeServicesAware
 {
-    /** The key of the parameter that allows defining the list of chained uberspectors. */
+    /**
+     * The key of the parameter that allows defining the list of chained uberspectors.
+     */
     public static final String UBERSPECT_CHAIN_CLASSNAMES = "runtime.introspector.uberspect.chainClasses";
 
     /**
