@@ -389,6 +389,13 @@
       <property name="ignoreComments" value="true"/>
     </module>
 
+    <!-- Javadoc comments are always written on several lines, so that the code uses a single style. The built-in
+         SingleLineJavadoc check is not enough: it only flags single-line Javadoc containing block tags. -->
+    <module name="RegexpSinglelineJava">
+      <property name="format" value="^\s*/\*\*.*\*/\s*$"/>
+      <property name="message" value="Javadoc comments must be written on several lines"/>
+    </module>
+
     <!--module name="Regexp"/-->
 
     <!--module name="RegexpHeader"/-->

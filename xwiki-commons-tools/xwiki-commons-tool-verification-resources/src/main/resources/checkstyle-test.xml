@@ -57,5 +57,11 @@
          Note: this same module is also declared in checkstyle.xml, which is the configuration applied to main
          sources. -->
     <module name="UnusedImports"/>
+
+    <!-- Javadoc comments are always written on several lines, in test sources too. See checkstyle.xml. -->
+    <module name="RegexpSinglelineJava">
+      <property name="format" value="^\s*/\*\*.*\*/\s*$"/>
+      <property name="message" value="Javadoc comments must be written on several lines"/>
+    </module>
   </module>
 </module>
