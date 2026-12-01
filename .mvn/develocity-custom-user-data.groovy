@@ -17,6 +17,11 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
+
+// This file is shared by xwiki-commons, xwiki-rendering and xwiki-platform. It is synchronized from
+// https://github.com/xwiki/.github/blob/master/sync/files/.mvn/develocity-custom-user-data.groovy, which
+// overwrites any change made here: change it there instead.
+
 import com.gradle.develocity.agent.maven.adapters.BuildScanApiAdapter
 
 /**
@@ -25,6 +30,28 @@ import com.gradle.develocity.agent.maven.adapters.BuildScanApiAdapter
  */
 
 buildScan.executeOnce('tag-profiles') { BuildScanApiAdapter buildScanApi ->
+
     // Add all maven profile names as tags
     project.activeProfiles.each { buildScanApi.tag(it.id) }
+
+    // Add all system properties starting with "xwiki" as custom values
+    System.getProperties().entrySet()
+        .findAll { it.key.startsWith('xwiki') }
+        .each { buildScanApi.value(it.key, it.value) }
+
+    // Add specific tags to make it easy to recognize with which environment a docker functional tests has been executed
+    def servletContainer = System.getProperty('xwiki.test.ui.servletEngine')
+    def servletContainerTag = System.getProperty('xwiki.test.ui.servletEngineTag')
+    if (servletContainer && servletContainerTag) {
+        buildScanApi.tag("${servletContainer.toLowerCase()} ${servletContainerTag.toLowerCase()}")
+    }
+    def database = System.getProperty('xwiki.test.ui.database')
+    def databaseTag = System.getProperty('xwiki.test.ui.databaseTag')
+    if (database && databaseTag) {
+        buildScanApi.tag("${database.toLowerCase()} ${databaseTag.toLowerCase()}")
+    }
+    def browser = System.getProperty('xwiki.test.ui.browser')
+    if (browser) {
+        buildScanApi.tag(browser.toLowerCase())
+    }
 }
