@@ -343,7 +343,7 @@
          pnpm command to bin/pnpm.mjs, which is not executable anymore, making nested pnpm calls fail. -->
     <pnpm.version>11.28.9</pnpm.version>
 
-    <webdrivermanager.version>6.4.0</webdrivermanager.version>
+    <webdrivermanager.version>6.4.1</webdrivermanager.version>
 
     <!-- The recommended version of known extensions to use -->
     <xwiki.extension.recommendedVersions.commons>org.xwiki.commons:.*/[${commons.version}]
