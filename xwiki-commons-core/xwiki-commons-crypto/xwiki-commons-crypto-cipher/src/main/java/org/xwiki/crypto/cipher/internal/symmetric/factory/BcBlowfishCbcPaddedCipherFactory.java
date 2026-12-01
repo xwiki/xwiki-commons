@@ -37,10 +37,14 @@ import org.xwiki.component.annotation.Component;
 @Singleton
 public class BcBlowfishCbcPaddedCipherFactory extends AbstractBcCbcPaddedCipherFactory
 {
-    /** Supported key sizes for this Cipher. */
+    /**
+     * Supported key sizes for this Cipher.
+     */
     private static final int[] KEY_SIZES = newKeySizeArray(4, 56, 1);
 
-    /** PKCS #8 encoded keys seems to not define the key length and to use {@value #DEFAULT_KEY_SIZE} as a default. */
+    /**
+     * PKCS #8 encoded keys seems to not define the key length and to use {@value #DEFAULT_KEY_SIZE} as a default.
+     */
     private static final int DEFAULT_KEY_SIZE = 16;
 
     @Override

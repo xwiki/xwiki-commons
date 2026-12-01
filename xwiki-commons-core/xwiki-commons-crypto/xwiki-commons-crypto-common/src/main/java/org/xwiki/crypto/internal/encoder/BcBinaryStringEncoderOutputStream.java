@@ -31,19 +31,29 @@ import java.io.OutputStream;
  */
 class BcBinaryStringEncoderOutputStream extends FilterOutputStream
 {
-    /** Number of bytes of binary data that should be encoded together. */
+    /**
+     * Number of bytes of binary data that should be encoded together.
+     */
     private final int blockSize;
 
-    /** A one byte buffer to optimize one byte writing. */
+    /**
+     * A one byte buffer to optimize one byte writing.
+     */
     private final byte[] oneByte = new byte[1];
 
-    /** An overflow buffer to collate pending output data. */
+    /**
+     * An overflow buffer to collate pending output data.
+     */
     private byte[] ofBuf;
 
-    /** Current length in byte of valid data in the overflow buffer. */
+    /**
+     * Current length in byte of valid data in the overflow buffer.
+     */
     private int ofLen;
 
-    /** Encoder to process data. */
+    /**
+     * Encoder to process data.
+     */
     private final InternalBinaryStringEncoder encoder;
 
     /**

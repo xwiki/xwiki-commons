@@ -48,7 +48,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public abstract class AbstractSymmetricCipherFactoryTest
 {
-    /** Length = 272 byte = 17 * 16 */
+    /**
+     * Length = 272 byte = 17 * 16
+     */
     private static final String TEXT = "Congress shall make no law respecting an establishment of religion, or "
         + "prohibiting the free exercise thereof; or abridging the freedom of speech, "
         + "or of the press; or the right of the people peaceably to assemble, and to "
@@ -56,32 +58,44 @@ public abstract class AbstractSymmetricCipherFactoryTest
 
     protected static final byte[] BYTES = TEXT.getBytes();
 
-    /** Length = 113 byte = 7 * 16 + 1 */
+    /**
+     * Length = 113 byte = 7 * 16 + 1
+     */
     private static final String ANOTHER_TEXT = "The length of this text is 113 byte. This is 1 byte more "
         + "than a multiple of block size for 128 bit block ciphers.";
 
     protected static final byte[] ANOTHER_BYTES = ANOTHER_TEXT.getBytes();
 
-    /** A poor 8bits key. */
+    /**
+     * A poor 8bits key.
+     */
     protected static final byte[] KEY8 = {
         0x58, 0x57, 0x69, 0x6b, 0x69, 0x20, 0x69, 0x73 };
 
-    /** A poor 16bits key. */
+    /**
+     * A poor 16bits key.
+     */
     protected static final byte[] KEY16 = {
         0x58, 0x57, 0x69, 0x6b, 0x69, 0x20, 0x69, 0x73,
         0x20, 0x74, 0x68, 0x65, 0x20, 0x6b, 0x65, 0x79 };
 
-    /** A poor 32bits key. */
+    /**
+     * A poor 32bits key.
+     */
     protected static final byte[] KEY32 = {
         0x58, 0x57, 0x69, 0x6b, 0x69, 0x20, 0x69, 0x73,
         0x20, 0x74, 0x68, 0x65, 0x20, 0x6b, 0x65, 0x79,
         0x79, 0x65, 0x6b, 0x20, 0x65, 0x68, 0x74, 0x20,
         0x73, 0x69, 0x20, 0x69, 0x6b, 0x69, 0x57, 0x58 };
 
-    /** A poor 8bits IV. */
+    /**
+     * A poor 8bits IV.
+     */
     protected static final byte[] IV8 = { 0x12, 0x34, 0x56, 0x78, 0x78, 0x56, 0x34, 0x12 };
 
-    /** A poor 16bits IV. */
+    /**
+     * A poor 16bits IV.
+     */
     protected static final byte[] IV16 = {
         0x12, 0x34, 0x56, 0x78, 0x78, 0x56, 0x34, 0x12,
         0x12, 0x34, 0x56, 0x78, 0x78, 0x56, 0x34, 0x12 };

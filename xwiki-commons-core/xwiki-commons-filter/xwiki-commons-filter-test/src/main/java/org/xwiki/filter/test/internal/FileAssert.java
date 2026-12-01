@@ -36,7 +36,9 @@ import org.xwiki.test.XWikiTempDirUtil;
  */
 public final class FileAssert
 {
-    /** The temporary directory in which actual files are generated before being compared. */
+    /**
+     * The temporary directory in which actual files are generated before being compared.
+     */
     public static final File TEMPORARY_DIRECTORY = XWikiTempDirUtil.createTemporaryDirectory();
 
     private static final Map<String, FileAssertComparator> COMPARATORS = new HashMap<>();

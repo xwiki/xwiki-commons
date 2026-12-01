@@ -36,7 +36,9 @@ import org.xwiki.observation.event.filter.EventFilter;
  */
 public class ScriptEvaluatedEvent extends AbstractFilterableEvent
 {
-    /** Serial version ID. Increment only if the <i>serialized</i> version of this class changes. */
+    /**
+     * Serial version ID. Increment only if the <i>serialized</i> version of this class changes.
+     */
     private static final long serialVersionUID = 1L;
 
     /**

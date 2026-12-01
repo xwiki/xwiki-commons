@@ -33,25 +33,39 @@ import org.xwiki.crypto.params.generator.symmetric.GenericKeyGenerationParameter
 public class DSAKeyParametersGenerationParameters extends GenericKeyGenerationParameters
     implements KeyParametersGenerationParameters, KeyGenerationParameters
 {
-    /** Default key strength. */
+    /**
+     * Default key strength.
+     */
     private static final int DEFAULT_STRENGTH = 128;
 
-    /** Default certainty value for prime evaluation. */
+    /**
+     * Default certainty value for prime evaluation.
+     */
     private static final int DEFAULT_CERTAINTY = 20;
 
-    /** True if the generated key should use FIPS 186-3. */
+    /**
+     * True if the generated key should use FIPS 186-3.
+     */
     private final boolean use186r3;
 
-    /** The certainty for prime evaluation. */
+    /**
+     * The certainty for prime evaluation.
+     */
     private final int certainty;
 
-    /** Size of prime Q. */
+    /**
+     * Size of prime Q.
+     */
     private final int nSize;
 
-    /** Specific usage index. */
+    /**
+     * Specific usage index.
+     */
     private final DSAKeyValidationParameters.Usage usage;
 
-    /** Cryptographic hash function to use for parameter generation. */
+    /**
+     * Cryptographic hash function to use for parameter generation.
+     */
     private final String digest;
 
     /**

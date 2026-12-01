@@ -31,7 +31,9 @@ import org.bouncycastle.crypto.params.AsymmetricKeyParameter;
  */
 public class AsymmetricKeyWithIVParameters implements AsymmetricCipherParameters
 {
-    /** A encryption initialization vector. */
+    /**
+     * A encryption initialization vector.
+     */
     private final AsymmetricKeyParameter keyParam;
 
     private final byte[] iv;

@@ -30,10 +30,14 @@ import org.xwiki.filter.utils.FilterStreamConstants;
  */
 public class InputTestConfiguration extends HashMap<String, String> implements Cloneable
 {
-    /** The identifier of the filter stream type to use as input. */
+    /**
+     * The identifier of the filter stream type to use as input.
+     */
     public final String typeId;
 
-    /** The content to use as input. */
+    /**
+     * The content to use as input.
+     */
     public final String buffer;
 
     /**

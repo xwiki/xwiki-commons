@@ -41,7 +41,9 @@ import org.xwiki.extension.version.internal.DefaultVersion;
  */
 public final class MavenUtils
 {
-    /** The property key under which the Maven model is stored. */
+    /**
+     * The property key under which the Maven model is stored.
+     */
     public static final String PKEY_MAVEN_MODEL = "maven.Model";
 
     /**
@@ -49,10 +51,14 @@ public final class MavenUtils
      */
     public static final String POM_EXTENSION = "pom";
 
-    /** The {@code jar} extension. */
+    /**
+     * The {@code jar} extension.
+     */
     public static final String JAR_EXTENSION = "jar";
 
-    /** The {@code java} language. */
+    /**
+     * The {@code java} language.
+     */
     public static final String JAVA_LANGUAGE = "java";
 
     /**

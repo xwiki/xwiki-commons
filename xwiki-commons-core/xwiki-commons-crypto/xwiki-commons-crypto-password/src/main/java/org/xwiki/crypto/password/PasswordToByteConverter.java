@@ -39,11 +39,17 @@ public final class PasswordToByteConverter
      */
     public enum ToBytesMode
     {
-        /** converts according to the scheme in PKCS5 (UTF-8, no padding). */
+        /**
+         * converts according to the scheme in PKCS5 (UTF-8, no padding).
+         */
         PKCS5_UTF8,
-        /** converts according to the scheme in PKCS5 (ascii, no padding). */
+        /**
+         * converts according to the scheme in PKCS5 (ascii, no padding).
+         */
         PKCS5,
-        /** converts according to the scheme in PKCS12 (unicode, big endian, 2 zero pad bytes at the end). */
+        /**
+         * converts according to the scheme in PKCS12 (unicode, big endian, 2 zero pad bytes at the end).
+         */
         PKCS12
     }
 

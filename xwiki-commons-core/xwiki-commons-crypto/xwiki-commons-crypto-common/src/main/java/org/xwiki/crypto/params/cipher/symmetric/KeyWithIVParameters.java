@@ -29,7 +29,9 @@ import java.security.SecureRandom;
  */
 public class KeyWithIVParameters implements SymmetricCipherParameters
 {
-    /** A encryption initialization vector. */
+    /**
+     * A encryption initialization vector.
+     */
     private final KeyParameter keyParam;
 
     private final byte[] iv;

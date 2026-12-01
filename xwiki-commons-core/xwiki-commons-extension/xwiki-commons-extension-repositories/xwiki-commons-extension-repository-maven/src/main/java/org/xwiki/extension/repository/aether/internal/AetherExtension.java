@@ -37,7 +37,9 @@ import org.xwiki.extension.repository.ExtensionRepositoryDescriptor;
  */
 public class AetherExtension extends AbstractMavenExtension
 {
-    /** The property key under which the Aether artifact is stored. */
+    /**
+     * The property key under which the Aether artifact is stored.
+     */
     public static final String PKEY_AETHER_ARTIFACT = "aether.Artifact";
 
     /**

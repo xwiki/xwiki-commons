@@ -32,13 +32,19 @@ import org.xwiki.crypto.params.generator.symmetric.GenericKeyGenerationParameter
 public class DHKeyParametersGenerationParameters extends GenericKeyGenerationParameters
     implements KeyParametersGenerationParameters, KeyGenerationParameters
 {
-    /** Default key strength. */
+    /**
+     * Default key strength.
+     */
     private static final int DEFAULT_STRENGTH = 96;
 
-    /** Default certainty value for prime evaluation. */
+    /**
+     * Default certainty value for prime evaluation.
+     */
     private static final int DEFAULT_CERTAINTY = 12;
 
-    /** The certainty for prime evaluation. */
+    /**
+     * The certainty for prime evaluation.
+     */
     private final int certainty;
 
     /**

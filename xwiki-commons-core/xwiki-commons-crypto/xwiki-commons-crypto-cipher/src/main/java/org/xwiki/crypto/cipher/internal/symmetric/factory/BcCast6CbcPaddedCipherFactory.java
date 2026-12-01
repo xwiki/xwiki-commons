@@ -37,7 +37,9 @@ import org.xwiki.component.annotation.Component;
 @Named("CAST6/CBC/PKCS7Padding")
 public class BcCast6CbcPaddedCipherFactory extends AbstractBcCbcPaddedCipherFactory
 {
-    /** Supported key sizes for this Cipher. */
+    /**
+     * Supported key sizes for this Cipher.
+     */
     private static final int[] KEY_SIZES = newKeySizeArray(16, 32, 4);
 
     @Override

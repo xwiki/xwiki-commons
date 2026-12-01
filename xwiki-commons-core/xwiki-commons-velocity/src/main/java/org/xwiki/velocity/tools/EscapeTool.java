@@ -64,10 +64,14 @@ public class EscapeTool extends org.apache.velocity.tools.generic.EscapeTool
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EscapeTool.class);
 
-    /** Equals sign. */
+    /**
+     * Equals sign.
+     */
     private static final String EQUALS = "=";
 
-    /** And sign. */
+    /**
+     * And sign.
+     */
     private static final String AND = "&";
 
     private static final String CURLY_BRACE_OPEN = "{";

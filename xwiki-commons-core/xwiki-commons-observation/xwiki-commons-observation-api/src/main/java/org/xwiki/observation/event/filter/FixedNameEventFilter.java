@@ -37,7 +37,9 @@ public class FixedNameEventFilter implements EventFilter, Serializable
      */
     private static final long serialVersionUID = 1L;
 
-    /** The name of the matched document. */
+    /**
+     * The name of the matched document.
+     */
     private String filter;
 
     /**

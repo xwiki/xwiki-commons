@@ -45,10 +45,14 @@ import org.xwiki.crypto.cipher.SymmetricCipher;
  */
 public class BcSymmetricCipher implements SymmetricCipher
 {
-    /** The underlying cipher. */
+    /**
+     * The underlying cipher.
+     */
     protected final BufferedBlockCipher cipher;
 
-    /** True if the cipher is initialized for encryption. */
+    /**
+     * True if the cipher is initialized for encryption.
+     */
     protected final boolean forEncryption;
 
     /**

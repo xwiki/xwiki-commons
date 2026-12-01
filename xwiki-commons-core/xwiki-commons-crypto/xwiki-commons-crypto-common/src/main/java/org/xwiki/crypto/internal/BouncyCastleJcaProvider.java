@@ -40,7 +40,9 @@ import org.xwiki.component.annotation.Component;
 @Named("BC")
 public class BouncyCastleJcaProvider implements Provider<java.security.Provider>
 {
-    /** Bouncy Castle provider. */
+    /**
+     * Bouncy Castle provider.
+     */
     private final java.security.Provider bcProvider = (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) != null)
         ? Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) : new BouncyCastleProvider();
 

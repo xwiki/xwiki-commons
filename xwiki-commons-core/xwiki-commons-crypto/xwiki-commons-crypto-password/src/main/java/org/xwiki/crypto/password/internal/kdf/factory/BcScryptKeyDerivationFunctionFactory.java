@@ -44,7 +44,9 @@ import org.xwiki.crypto.password.params.ScryptParameters;
 @Singleton
 public class BcScryptKeyDerivationFunctionFactory extends AbstractBcKDFFactory
 {
-    /** This OID, part of the GNU space, is not really reserved but suggested byt the IETF expired draft. */
+    /**
+     * This OID, part of the GNU space, is not really reserved but suggested byt the IETF expired draft.
+     */
     private static final ASN1ObjectIdentifier ALG_ID = new ASN1ObjectIdentifier("1.3.6.1.4.1.11591.4.11");
 
     @Override
