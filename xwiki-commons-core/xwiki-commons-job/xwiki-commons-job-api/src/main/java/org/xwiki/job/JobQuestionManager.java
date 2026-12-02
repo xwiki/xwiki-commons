@@ -52,4 +52,21 @@ public interface JobQuestionManager
      *            answer is received before the timeout expires
      */
     void askOrCancel(Job job, Object question, Duration timeout, CancelableEvent event, String noAnswerMessage);
+
+    /**
+     * Ask a question to the user of the passed job from a listener of a cancelable event, and cancel the event when no
+     * answer is received, logging a generic message: see
+     * {@link #askOrCancel(Job, Object, Duration, CancelableEvent, String)}, which this method calls with the message
+     * {@code "The question has been asked, however no answer has been received."}.
+     *
+     * @param job the job asking the question
+     * @param question the question to ask, as a Java bean
+     * @param timeout how long to wait for an answer, not {@code null}; a zero or negative timeout cancels the event
+     *            unless the question is answered at once
+     * @param event the cancelable event being handled, canceled when no answer is received
+     */
+    default void askOrCancel(Job job, Object question, Duration timeout, CancelableEvent event)
+    {
+        askOrCancel(job, question, timeout, event, "The question has been asked, however no answer has been received.");
+    }
 }
