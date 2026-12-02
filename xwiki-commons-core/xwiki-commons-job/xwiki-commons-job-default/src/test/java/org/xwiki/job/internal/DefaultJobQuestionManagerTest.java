@@ -129,6 +129,19 @@ class DefaultJobQuestionManagerTest
     }
 
     @Test
+    void noAnswerBeforeTheTimeoutWithTheDefaultMessage()
+    {
+        String defaultMessage = "The question has been asked, however no answer has been received.";
+
+        this.questionManager.askOrCancel(this.job, QUESTION, Duration.ofNanos(1), this.event);
+
+        assertTrue(this.event.isCanceled());
+        assertEquals(defaultMessage, this.event.getReason());
+        assertTrue(this.jobStatus.isCanceled());
+        assertEquals(defaultMessage, this.logCapture.getMessage(0));
+    }
+
+    @Test
     void interrupted()
     {
         Thread.currentThread().interrupt();
