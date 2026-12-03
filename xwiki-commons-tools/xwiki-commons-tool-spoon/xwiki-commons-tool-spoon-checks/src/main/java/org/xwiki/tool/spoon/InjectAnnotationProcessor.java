@@ -52,13 +52,15 @@ public class InjectAnnotationProcessor extends AbstractXWikiProcessor<CtAnnotati
         "org.xwiki.component.descriptor.ComponentDescriptor"
     );
 
+    private static final List<String> INJECT_ANNOTATIONS = List.of("javax.inject.Inject", "jakarta.inject.Inject");
+
     @Property
     private List<String> excludedFieldTypes;
 
     @Override
     public void process(CtAnnotation<? extends Annotation> ctAnnotation)
     {
-        if (ctAnnotation.getAnnotationType().getQualifiedName().equals("javax.inject.Inject")) {
+        if (INJECT_ANNOTATIONS.contains(ctAnnotation.getAnnotationType().getQualifiedName())) {
             CtElement element = ctAnnotation.getAnnotatedElement();
             if (element instanceof CtField) {
                 CtField<?> ctField = (CtField<?>) element;
