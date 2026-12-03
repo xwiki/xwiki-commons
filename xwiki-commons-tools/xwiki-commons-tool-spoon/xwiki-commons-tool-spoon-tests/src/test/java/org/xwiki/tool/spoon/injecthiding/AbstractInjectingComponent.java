@@ -32,5 +32,8 @@ public abstract class AbstractInjectingComponent
     @Inject
     private Logger logger;
 
+    // Deliberately unused and not injected: the Spoon check under test must not report the injected field of the
+    // subclass that has the same name.
+    @SuppressWarnings("java:S1068")
     private String name;
 }

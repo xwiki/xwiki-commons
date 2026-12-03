@@ -28,5 +28,8 @@ public abstract class AbstractOutsideComponent
     @Inject
     private Logger outsideLogger;
 
+    // Deliberately unused and not injected: the Spoon check under test must not report the injected field of the
+    // subclass that has the same name.
+    @SuppressWarnings("java:S1068")
     private Logger notInjectedInSuperclass;
 }
