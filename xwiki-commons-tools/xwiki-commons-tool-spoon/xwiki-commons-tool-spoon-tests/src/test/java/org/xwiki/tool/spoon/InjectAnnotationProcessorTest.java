@@ -63,7 +63,10 @@ class InjectAnnotationProcessorTest
             \\E(.*ComponentUsageWrong.*)
             \\Q- You must inject a component role. Got [org.xwiki.tool.spoon.inject.ComponentAndInterface2] at \
             \\E(.*ComponentUsageWrong.*)
-            \\Q- Only fields should use the @Inject annotation. Problem at \\E(.*InjectWrongLocation.*)
+            \\Q- Only fields should use the @Inject annotation. Problem at \\E(.*/InjectWrongLocation.*)
+            \\Q- You must inject a component role. Got [org.xwiki.tool.spoon.inject.ComponentImplementation] at \
+            \\E(.*JakartaComponentUsage.*)
+            \\Q- Only fields should use the @Inject annotation. Problem at \\E(.*JakartaInjectWrongLocation.*)
             """));
     }
 }
