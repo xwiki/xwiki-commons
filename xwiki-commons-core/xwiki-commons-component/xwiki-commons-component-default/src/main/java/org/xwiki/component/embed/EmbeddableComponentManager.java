@@ -19,6 +19,7 @@
  */
 package org.xwiki.component.embed;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -643,9 +644,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
             // Handle different field types
             Object fieldValue = getDependencyInstance(descriptor, instance, dependency);
 
-            // Set the field by introspection
             if (fieldValue != null) {
-                ReflectionUtils.setFieldValue(instance, dependency.getName(), fieldValue);
+                injectDependency(instance, dependency, fieldValue);
             }
         }
 
@@ -655,6 +655,18 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         }
 
         return instance;
+    }
+
+    private void injectDependency(Object instance, ComponentDependency<?> dependency, Object value)
+        throws IllegalAccessException
+    {
+        Field field = dependency.getField();
+        if (field != null) {
+            // The field of the dependency, which can be hidden by a field with the same name in a subclass.
+            field.set(instance, value);
+        } else {
+            ReflectionUtils.setFieldValue(instance, dependency.getName(), value);
+        }
     }
 
     protected Object getDependencyInstance(ComponentDescriptor<?> descriptor, Object parentInstance,
