@@ -185,6 +185,7 @@
                 <processor>org.xwiki.tool.spoon.ForbiddenInvocationProcessor</processor>
                 <processor>org.xwiki.tool.spoon.ComponentAnnotationProcessor</processor>
                 <processor>org.xwiki.tool.spoon.InjectAnnotationProcessor</processor>
+                <processor>org.xwiki.tool.spoon.InjectFieldHidingProcessor</processor>
                 <processor>org.xwiki.tool.spoon.MacroDeclarationProcessor</processor>
               </processors>
               <processorProperties>
