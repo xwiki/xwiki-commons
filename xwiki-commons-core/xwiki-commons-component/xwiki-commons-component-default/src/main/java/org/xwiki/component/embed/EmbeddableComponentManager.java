@@ -657,6 +657,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         return instance;
     }
 
+    // Injecting private fields is what field injection is about: the descriptor factory made the field accessible.
+    @SuppressWarnings("java:S3011")
     private void injectDependency(Object instance, ComponentDependency<?> dependency, Object value)
         throws IllegalAccessException
     {

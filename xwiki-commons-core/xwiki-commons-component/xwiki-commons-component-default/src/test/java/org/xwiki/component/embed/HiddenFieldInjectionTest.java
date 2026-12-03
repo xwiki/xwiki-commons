@@ -150,7 +150,7 @@ class HiddenFieldInjectionTest
         }
     }
 
-    private void registerRole(String hint, TestRole instance) throws Exception
+    private void registerRole(String hint, TestRole instance)
     {
         DefaultComponentDescriptor<TestRole> descriptor = new DefaultComponentDescriptor<>();
         descriptor.setRoleType(TestRole.class);
