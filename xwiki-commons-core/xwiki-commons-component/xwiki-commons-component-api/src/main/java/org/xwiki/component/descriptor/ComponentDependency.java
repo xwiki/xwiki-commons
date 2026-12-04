@@ -19,6 +19,10 @@
  */
 package org.xwiki.component.descriptor;
 
+import java.lang.reflect.Field;
+
+import org.xwiki.stability.Unstable;
+
 /**
  * Represents a component dependency.
  *
@@ -39,6 +43,20 @@ public interface ComponentDependency<T> extends ComponentRole<T>
      *     implementations matching passed hints are injected
      */
     String[] getHints();
+
+    /**
+     * The field to inject. A field hidden by a field with the same name in a subclass is still injected, so the name
+     * alone doesn't always identify the field.
+     *
+     * @return the field to inject, or {@code null} when the dependency isn't bound to a field, in which case the
+     *     first field named {@link #getName()} in the class hierarchy of the component is injected
+     * @since 19.0.0RC1
+     */
+    @Unstable
+    default Field getField()
+    {
+        return null;
+    }
 
     // deprecated
 
