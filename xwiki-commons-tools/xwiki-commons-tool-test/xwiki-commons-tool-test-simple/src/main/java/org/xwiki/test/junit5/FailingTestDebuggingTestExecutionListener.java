@@ -36,16 +36,37 @@ import org.slf4j.LoggerFactory;
  */
 public class FailingTestDebuggingTestExecutionListener implements TestExecutionListener
 {
-    static final String START_MESSAGE = "---- Start of environment debugging information";
+    /**
+     * The message logged before the environment debugging information, so that the tools validating the console can
+     * skip it.
+     *
+     * @since 19.0.0RC1
+     * @since 18.10.1
+     * @since 18.4.10
+     * @since 17.10.16
+     * @since 16.10.20
+     */
+    public static final String START_MESSAGE = "---- Start of environment debugging information";
 
-    static final String STOP_MESSAGE = "---- End of environment debugging information";
+    /**
+     * The message logged after the environment debugging information, so that the tools validating the console can
+     * skip it.
+     *
+     * @since 19.0.0RC1
+     * @since 18.10.1
+     * @since 18.4.10
+     * @since 17.10.16
+     * @since 16.10.20
+     */
+    public static final String STOP_MESSAGE = "---- End of environment debugging information";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(FailingTestDebuggingTestExecutionListener.class);
 
     @Override
     public void executionFinished(TestIdentifier testIdentifier, TestExecutionResult testExecutionResult)
     {
-        if (testExecutionResult.getThrowable().isPresent() && isInCI()) {
+        // Only for failed tests: a test aborted because of a failed assumption (i.e. skipped) also has a throwable.
+        if (testExecutionResult.getStatus() == TestExecutionResult.Status.FAILED && isInCI()) {
             // We display a start and end message so that the CaptureConsoleExtension can filter out this information
             // as we don't want it to fail when it's printed.
             // Otherwise what can happen is (for example): LogCapture verifies that when some logs are not captured,
