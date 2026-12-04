@@ -104,7 +104,7 @@ class HiddenFieldInjectionTest
     }
 
     @BeforeEach
-    void beforeEach() throws Exception
+    void beforeEach()
     {
         this.componentManager = new EmbeddableComponentManager();
         registerRole("default", this.defaultRole);
