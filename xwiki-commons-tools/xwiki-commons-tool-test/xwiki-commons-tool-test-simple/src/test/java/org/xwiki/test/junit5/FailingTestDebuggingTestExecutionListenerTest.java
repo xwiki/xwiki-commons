@@ -31,6 +31,7 @@ import org.xwiki.test.LogLevel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
 /**
@@ -60,6 +61,17 @@ class FailingTestDebuggingTestExecutionListenerTest
         }
     }
 
+    static class SkippedTestCase
+    {
+        @Test
+        @SuppressWarnings("java:S2699")
+        void skippedTest()
+        {
+            // Fail an assumption to verify that no information is displayed for skipped tests.
+            assumeTrue(false, "skipped");
+        }
+    }
+
     @Test
     void executeWhenInCI()
     {
@@ -77,6 +89,23 @@ class FailingTestDebuggingTestExecutionListenerTest
             assertEquals("---- End of environment debugging information",
                 LOGCAPTURE.getMessage(LOGCAPTURE.size() - 1));
             LOGCAPTURE.ignoreAllMessages();
+        } finally {
+            System.setProperty("inCI", "false");
+        }
+    }
+
+    @Test
+    void doNotExecuteForSkippedTestWhenInCI()
+    {
+        // Simulate that we're on the CI
+        try {
+            System.setProperty("inCI", "true");
+
+            TestExecutionSummary summary = executeJUnit(SkippedTestCase.class);
+
+            assertEquals(1, summary.getTestsAbortedCount());
+            assertEquals(0, summary.getFailures().size());
+            assertEquals(0, LOGCAPTURE.size());
         } finally {
             System.setProperty("inCI", "false");
         }
