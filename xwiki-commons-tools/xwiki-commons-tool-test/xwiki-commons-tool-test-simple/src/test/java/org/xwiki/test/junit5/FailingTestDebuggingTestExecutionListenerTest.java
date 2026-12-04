@@ -103,7 +103,7 @@ public class FailingTestDebuggingTestExecutionListenerTest
 
             assertEquals(1, summary.getTestsAbortedCount());
             assertEquals(0, summary.getFailures().size());
-            assertEquals(0, LOGCAPTURE.size());
+            assertEquals(0, this.logCapture.size());
         } finally {
             System.setProperty("inCI", "false");
         }
