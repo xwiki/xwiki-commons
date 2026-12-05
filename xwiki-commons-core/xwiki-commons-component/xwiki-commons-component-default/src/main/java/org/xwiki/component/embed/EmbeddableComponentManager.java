@@ -25,9 +25,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -79,6 +81,12 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
      */
     private static final Logger SHUTDOWN_LOGGER = LoggerFactory.getLogger("org.xwiki.shutdown");
 
+    /**
+     * The number of other components registered with the same role type, role hint and implementation at which
+     * registering one more is logged as a warning.
+     */
+    private static final int SAME_IMPLEMENTATION_WARNING_THRESHOLD = 10;
+
     private static class ComponentEntry<R> implements Comparable<ComponentEntry<R>>
     {
         /**
@@ -102,6 +110,13 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         private final boolean providedInstance;
 
         /**
+         * What identifies the component: the instance when it was provided at registration time, otherwise the name of
+         * the implementation class, so that a class loaded again by another class loader (for example by a new version
+         * of an extension) still identifies the same component. It's kept since the instance can be released.
+         */
+        private final Object identity;
+
+        /**
          * Flag used when computing the disposal order.
          */
         private boolean disposing;
@@ -113,6 +128,50 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
             this.descriptor = descriptor;
             this.instance.set(instance);
             this.providedInstance = instance != null;
+            this.identity = this.providedInstance ? instance : getImplementationName(descriptor);
+        }
+
+        /**
+         * @param other the other entry
+         * @return {@code true} if both entries identify the same component (see {@link #identity})
+         */
+        boolean hasSameIdentity(ComponentEntry<?> other)
+        {
+            if (this.providedInstance != other.providedInstance) {
+                return false;
+            }
+
+            return this.providedInstance ? this.identity == other.identity
+                : Objects.equals(this.identity, other.identity);
+        }
+
+        /**
+         * @param other the other entry
+         * @return {@code true} if both entries have implementation classes with the same name but which are different
+         *     classes, for example because the class was loaded again by a new version of an extension, or by a
+         *     script executed again
+         */
+        // Comparing class names is the point of this method: the classes are different but have the same name
+        @SuppressWarnings("java:S1872")
+        boolean hasOtherClassWithSameName(ComponentEntry<?> other)
+        {
+            Class<?> implementation = this.descriptor.getImplementation();
+            Class<?> otherImplementation = other.descriptor.getImplementation();
+
+            return implementation != null && otherImplementation != null && implementation != otherImplementation
+                && implementation.getName().equals(otherImplementation.getName());
+        }
+
+        String getImplementationName()
+        {
+            return getImplementationName(this.descriptor);
+        }
+
+        private static String getImplementationName(ComponentDescriptor<?> descriptor)
+        {
+            Class<?> implementation = descriptor.getImplementation();
+
+            return implementation != null ? implementation.getName() : null;
         }
 
         int getRoleHintPriority()
@@ -136,14 +195,30 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
     /**
      * The result of adding an entry to a {@link ComponentEntries}.
      *
-     * @param deactivatedEntry the entry which was active before and is not anymore, {@code null} if none
-     * @param replacedEntry the entry of the same component which was removed, {@code null} if none
-     * @param active {@code true} if the added entry is the active one
+     * @param previousActiveEntry the entry which was active before the change, {@code null} if none
+     * @param newActiveEntry the entry which is active after the change
+     * @param removedEntries the entries removed to keep the invariants of the stack (see {@link ComponentEntries})
      */
-    private record StackChange<R>(ComponentEntry<R> deactivatedEntry, ComponentEntry<R> replacedEntry, boolean active)
+    private record StackChange<R>(ComponentEntry<R> previousActiveEntry, ComponentEntry<R> newActiveEntry,
+        List<ComponentEntry<R>> removedEntries)
     {
     }
 
+    /**
+     * The entries registered for a role type, by role hint.
+     * <p>
+     * All the entries registered with the same role hint form a stack, which respects the following invariants:
+     * <ol>
+     * <li>it contains at most one entry per identity: the instance when it was provided at registration time,
+     * otherwise the name of the implementation class</li>
+     * <li>all its entries whose implementation classes have the same name have the same implementation class: when a
+     * class is loaded again (for example by a new version of an extension, or by a script executed again), the entries
+     * using the previous class are seen as previous versions of the same component and are replaced</li>
+     * <li>its entries are sorted by role hint priority, the best first, and for the same priority the last registered
+     * first. The first entry is the active one, returned by lookups, the other ones are hidden until it's
+     * unregistered.</li>
+     * </ol>
+     */
     private static class ComponentEntries<R> extends PriorityEntries<ComponentEntry<R>>
     {
         /**
@@ -237,10 +312,11 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         }
 
         /**
-         * The caller must hold the write lock.
+         * Gets the stack of entries registered with the passed hint. The caller must hold the write lock.
          *
          * @param hint the role hint
-         * @return a modifiable copy of all the entries registered with the passed hint, the active one first
+         * @return a modifiable copy of all the entries registered with the passed hint, the active one first, or an
+         *     empty list if there is none
          */
         List<ComponentEntry<R>> getStack(String hint)
         {
@@ -256,10 +332,12 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         }
 
         /**
-         * The caller must hold the write lock.
+         * Replaces the stack of entries registered with the passed hint: its first entry becomes the active one and the
+         * other ones are hidden. The caller must hold the write lock.
          *
          * @param hint the role hint
-         * @param stack all the entries to register with the passed hint, the active one first
+         * @param stack all the entries to register with the passed hint, the active one first, or an empty list to
+         *     remove all the entries registered with the passed hint
          */
         void setStack(String hint, List<ComponentEntry<R>> stack)
         {
@@ -282,13 +360,13 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         }
 
         /**
-         * Add a new entry for the passed hint. It replaces the entry of the same component, if any, and it hides (or is
-         * hidden by) the entries of other components, depending on their priority.
+         * Adds a new entry for the passed hint, after removing the entries which would break the invariants of the
+         * stack with it (see {@link ComponentEntries}).
          *
          * @param hint the role hint
          * @param newEntry the entry to add
-         * @return what changed, or {@code null} if the entry was not added because the same registration already exists
-         *     or because the same component is already registered with a better priority
+         * @return what changed, or {@code null} if nothing changed because the same instance is already registered
+         *     with an equal descriptor
          */
         StackChange<R> push(String hint, ComponentEntry<R> newEntry)
         {
@@ -296,24 +374,25 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
 
             try {
                 List<ComponentEntry<R>> stack = getStack(hint);
-                ComponentEntry<R> previousActiveEntry = stack.isEmpty() ? null : stack.get(0);
 
-                if (stack.stream().anyMatch(e -> isSameRegistration(e, newEntry))) {
-                    // Releasing the existing entry would dispose an instance which is still registered
+                if (newEntry.providedInstance && stack.stream()
+                    .anyMatch(e -> e.hasSameIdentity(newEntry) && e.descriptor.equals(newEntry.descriptor))) {
+                    // Replacing the existing entry would dispose an instance which is still registered
                     return null;
                 }
 
-                ComponentEntry<R> replacedEntry =
-                    stack.stream().filter(e -> isSameComponent(e, newEntry)).findFirst().orElse(null);
-                if (replacedEntry != null) {
-                    if (replacedEntry.getRoleHintPriority() < newEntry.getRoleHintPriority()) {
-                        // The same component is already registered with a better priority
-                        return null;
+                ComponentEntry<R> previousActiveEntry = stack.isEmpty() ? null : stack.get(0);
+
+                List<ComponentEntry<R>> removedEntries = new ArrayList<>();
+                for (Iterator<ComponentEntry<R>> it = stack.iterator(); it.hasNext();) {
+                    ComponentEntry<R> entry = it.next();
+                    if (entry.hasSameIdentity(newEntry) || entry.hasOtherClassWithSameName(newEntry)) {
+                        removedEntries.add(entry);
+                        it.remove();
                     }
-                    stack.remove(replacedEntry);
                 }
 
-                // In case of same priority, the last registered component wins
+                // In case of same priority, the last registered entry is the active one
                 int index = 0;
                 while (index < stack.size()
                     && stack.get(index).getRoleHintPriority() < newEntry.getRoleHintPriority()) {
@@ -323,50 +402,37 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
 
                 setStack(hint, stack);
 
-                return new StackChange<>(index == 0 ? previousActiveEntry : null, replacedEntry, index == 0);
+                logSameImplementation(stack, newEntry);
+
+                return new StackChange<>(previousActiveEntry, stack.get(0), removedEntries);
             } finally {
                 this.lock.writeLock().unlock();
             }
         }
 
         /**
-         * Registering again a descriptor without instance is not taken into account: it replaces the existing entry,
-         * which drops its cached singleton, and some callers rely on that to get a new instance.
-         *
-         * @return {@code true} if both entries have equal descriptors and the same instance provided at registration
-         *     time, i.e. if the same component is registered again
+         * Logs when the new entry is registered next to other entries with the same implementation (or without
+         * implementation). It's expected for components sharing a generic implementation (for example components
+         * defined in wiki pages), but it's also what happens when the same component is registered again with a new
+         * instance without unregistering the previous one, which then stays in memory.
          */
-        private static boolean isSameRegistration(ComponentEntry<?> entry1, ComponentEntry<?> entry2)
+        private void logSameImplementation(List<ComponentEntry<R>> stack, ComponentEntry<R> newEntry)
         {
-            return entry1.providedInstance && entry2.providedInstance
-                && entry1.instance.get() == entry2.instance.get() && entry1.descriptor.equals(entry2.descriptor);
-        }
+            String implementationName = newEntry.getImplementationName();
+            long others = stack.stream()
+                .filter(e -> e != newEntry && Objects.equals(e.getImplementationName(), implementationName)).count();
 
-        /**
-         * Compare the implementation class names and not the classes, since the same class loaded again by another
-         * class loader (e.g. a new version of an extension, or a script defining the class executed again) is still
-         * the same component, which has to be replaced and not hidden. Different instances provided for the same class
-         * (or without any class) with different descriptors (e.g. another priority) are different components though,
-         * e.g. the components defined in wiki pages, which all share a generic implementation class. With equal
-         * descriptors, nothing tells a new instance of the same component (e.g. a wiki macro registered again when
-         * its page is imported again) from another component, so the new instance replaces the existing one, as
-         * otherwise registering again the same component without unregistering it first would accumulate hidden
-         * instances.
-         */
-        // Comparing class names is the point of this method, see the javadoc
-        @SuppressWarnings("java:S1872")
-        private static boolean isSameComponent(ComponentEntry<?> entry1, ComponentEntry<?> entry2)
-        {
-            Class<?> implementation1 = entry1.descriptor.getImplementation();
-            Class<?> implementation2 = entry2.descriptor.getImplementation();
+            if (others > 0) {
+                LOGGER.debug("Component [{}] registered next to [{}] other component(s) with the same implementation,"
+                    + " role type and role hint", newEntry.descriptor, others);
 
-            if (implementation1 == implementation2) {
-                return !entry1.providedInstance || !entry2.providedInstance
-                    || entry1.instance.get() == entry2.instance.get() || entry1.descriptor.equals(entry2.descriptor);
+                if (others == SAME_IMPLEMENTATION_WARNING_THRESHOLD) {
+                    LOGGER.warn("Component [{}] registered next to [{}] other components with the same implementation,"
+                        + " role type and role hint. They may be the same component registered again with new instances"
+                        + " without unregistering the previous ones, which are then kept in memory.",
+                        newEntry.descriptor, others);
+                }
             }
-
-            return implementation1 != null && implementation2 != null
-                && implementation1.getName().equals(implementation2.getName());
         }
 
         /**
@@ -979,26 +1045,33 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         StackChange<T> change = entries.push(roleHint, newEntry);
 
         if (change != null) {
-            // The same instance can be registered again with another descriptor (e.g. another priority)
-            if (change.replacedEntry() != null
-                && change.replacedEntry().instance.get() != newEntry.instance.get()) {
-                releaseEntry(change.replacedEntry());
-            }
-
-            if (change.deactivatedEntry() != null) {
-                if (change.deactivatedEntry() != change.replacedEntry()) {
-                    hideEntry(change.deactivatedEntry());
+            for (ComponentEntry<T> removedEntry : change.removedEntries()) {
+                // The same instance can be registered again with another descriptor (for example another priority)
+                if (removedEntry.instance.get() != newEntry.instance.get()) {
+                    releaseEntry(removedEntry);
                 }
-
-                // Send event about the unregistration of the component which is not active anymore
-                notifyComponentUnregistered(change.deactivatedEntry());
             }
 
-            if (change.active()) {
-                // Send event about component registration
-                notifyComponentRegistered(newEntry);
+            if (change.previousActiveEntry() != change.newActiveEntry()) {
+                changeActiveEntry(change);
             }
         }
+    }
+
+    private <T> void changeActiveEntry(StackChange<T> change)
+    {
+        ComponentEntry<T> previousActiveEntry = change.previousActiveEntry();
+        if (previousActiveEntry != null) {
+            if (!change.removedEntries().contains(previousActiveEntry)) {
+                hideEntry(previousActiveEntry);
+            }
+
+            // Send event about the unregistration of the component which is not active anymore
+            notifyComponentUnregistered(previousActiveEntry);
+        }
+
+        // Send event about the registration of the component which is now active
+        notifyComponentRegistered(change.newActiveEntry());
     }
 
     private static String toHint(String hint)
@@ -1066,13 +1139,16 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         if (componentInstance == null) {
             unregisterComponent(componentDescriptor);
         } else {
-            unregisterEntry(componentDescriptor, e -> e.providedInstance && e.instance.get() == componentInstance);
+            unregisterEntry(componentDescriptor, e -> e.providedInstance && e.identity == componentInstance);
         }
     }
 
     /**
-     * @param componentDescriptor the descriptor of the component to unregister
-     * @param filter the condition the entry with an equal descriptor must also match to be unregistered
+     * Unregisters all the entries registered with a descriptor equal to the passed one and matching the passed filter,
+     * including the hidden ones.
+     *
+     * @param componentDescriptor the descriptor of the components to unregister
+     * @param filter the condition the entries with an equal descriptor must also match to be unregistered
      */
     @SuppressWarnings("unchecked")
     private void unregisterEntry(ComponentDescriptor<?> componentDescriptor, Predicate<ComponentEntry<?>> filter)
@@ -1082,39 +1158,41 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         if (entries != null) {
             String roleHint = toHint(componentDescriptor.getRoleHint());
 
-            ComponentEntry<Object> removedEntry;
+            List<ComponentEntry<Object>> removedEntries;
+            ComponentEntry<Object> deactivatedEntry = null;
             ComponentEntry<Object> newActiveEntry = null;
-            boolean active;
 
-            // Make sure to remove the entry from the map before destroying it to reduce at the minimum the risk of
+            // Make sure to remove the entries from the map before destroying them to reduce at the minimum the risk of
             // lookupping something invalid
             entries.getLock().writeLock().lock();
 
             try {
                 List<ComponentEntry<Object>> stack = entries.getStack(roleHint);
-                removedEntry = stack.stream().filter(e -> e.descriptor.equals(componentDescriptor) && filter.test(e))
-                    .findFirst().orElse(null);
-                if (removedEntry == null) {
+                removedEntries =
+                    stack.stream().filter(e -> e.descriptor.equals(componentDescriptor) && filter.test(e)).toList();
+                if (removedEntries.isEmpty()) {
                     return;
                 }
 
-                active = stack.get(0) == removedEntry;
-                stack.remove(removedEntry);
+                if (removedEntries.contains(stack.get(0))) {
+                    deactivatedEntry = stack.get(0);
+                }
+                stack.removeAll(removedEntries);
                 entries.setStack(roleHint, stack);
 
-                if (active && !stack.isEmpty()) {
+                if (deactivatedEntry != null && !stack.isEmpty()) {
                     newActiveEntry = stack.get(0);
                 }
             } finally {
                 entries.getLock().writeLock().unlock();
             }
 
-            // Clean any resource associated to the component instance and descriptor
-            releaseEntry(removedEntry);
+            // Clean any resource associated to the component instances and descriptors
+            removedEntries.forEach(this::releaseEntry);
 
-            if (active) {
-                // Send event about component unregistration
-                notifyComponentUnregistered(removedEntry);
+            if (deactivatedEntry != null) {
+                // Send event about component unregistration (the other removed entries were not visible)
+                notifyComponentUnregistered(deactivatedEntry);
 
                 if (newActiveEntry != null) {
                     // Send event about the registration of the component which is active again
@@ -1274,6 +1352,14 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
             }
         });
 
+        // Dispose first the instances provided for components hidden by other ones (the other hidden components have
+        // no instance), so that the components they may need when being disposed are still available. They're not
+        // taken into account in the dependency order since they're not returned by lookups anymore, even if other
+        // components may still hold them, from when they were active.
+        for (ComponentEntries<?> entries : this.componentEntries.values()) {
+            entries.clearHidden().forEach(this::releaseEntry);
+        }
+
         // Dispose old components
         for (RoleHint<?> key : keys) {
             ComponentEntry<?> componentEntry = getComponentEntry(key.getRoleType(), key.getHint());
@@ -1294,13 +1380,6 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
                     }
                 }
             }
-        }
-
-        // Dispose the instances provided for components hidden by other ones (the other hidden components have no
-        // instance). They're disposed last and without taking into account their DisposePriority since they're not
-        // used: no other component can depend on them.
-        for (ComponentEntries<?> entries : this.componentEntries.values()) {
-            entries.clearHidden().forEach(this::releaseEntry);
         }
 
         // Remove disposed components from the map. Doing it in two steps to give as many chances as possible to the

@@ -140,20 +140,22 @@ public interface ComponentManager
      * Add a component in the component repository dynamically. This method also makes possible to set the instance
      * returned by the {@link ComponentManager} instead of letting it created it from descriptor.
      * <p>
-     * When components are already registered with the same role and role hint:
+     * Several components can be registered with the same role and role hint: the one with the best role hint priority
+     * is returned by lookups (the last registered one in case of same priority) and the other ones are hidden until
+     * it's unregistered. A component is identified by its instance when one is provided, otherwise by the name of its
+     * implementation class. When components are already registered with the same role and role hint:
      * <ul>
-     * <li>if one of them has an equal descriptor and the same provided instance, nothing changes</li>
-     * <li>if one of them is the same component, it's replaced by the new one, unless it has a better role hint
-     * priority, in which case the new one is ignored. The same component means the same implementation class name, so
-     * that a class loaded again by another class loader (e.g. a new version of an extension) replaces the previous one,
-     * except for different instances provided for the same class (or for no implementation class) with different
-     * descriptors (e.g. another role hint priority), which are different components (e.g. several components defined
-     * in wiki pages). A new instance provided with an equal descriptor thus replaces the existing one, and registering
-     * again a descriptor without instance replaces it too, which drops its cached instance: the next lookup creates a
-     * new one</li>
-     * <li>otherwise all the components are kept: the one with the best role hint priority is the one returned by
-     * lookups (the last registered one in case of same priority) and the other ones are hidden until it's
-     * unregistered</li>
+     * <li>if the same instance is already registered with an equal descriptor, nothing changes</li>
+     * <li>the component with the same identity, if any, is replaced by the new one, whatever their role hint
+     * priorities. Registering again a descriptor without instance thus drops the instance created for the previous
+     * registration: the next lookup creates a new one</li>
+     * <li>the components whose implementation class has the same name as the new one's but is another class are
+     * replaced too, since the class was loaded again (for example by a new version of an extension, or by a script
+     * executed again)</li>
+     * <li>the other components are kept. In particular, registering a new instance does not replace an instance
+     * registered before with an equal descriptor (for example several components defined in wiki pages, which share
+     * the same implementation): to replace it, unregister it first with
+     * {@link #unregisterComponent(ComponentDescriptor, Object)}, otherwise it's kept in memory</li>
      * </ul>
      *
      * @param <T> the component role type
@@ -180,11 +182,11 @@ public interface ComponentManager
     /**
      * Remove a component from the component repository dynamically.
      * <p>
-     * Only the component registered with a descriptor equal to the passed one is removed, even if it's hidden by
-     * another component registered with the same role and role hint. If it was the one returned by lookups, the hidden
-     * component with the best role hint priority takes its place. Use
-     * {@link #unregisterComponent(ComponentDescriptor, Object)} to make sure to not remove another instance registered
-     * with an equal descriptor.
+     * All the components registered with a descriptor equal to the passed one are removed, including the ones hidden
+     * by another component registered with the same role and role hint, but not the other components registered with
+     * the same role and role hint. If the one returned by lookups is removed, the remaining component with the best
+     * role hint priority takes its place. Use {@link #unregisterComponent(ComponentDescriptor, Object)} to remove only
+     * one of several instances registered with equal descriptors.
      *
      * @param componentDescriptor the component descriptor
      * @since 4.0M1
@@ -193,15 +195,16 @@ public interface ComponentManager
 
     /**
      * Remove the component registered with a descriptor equal to the passed one and the passed instance, in the same
-     * way as {@link #unregisterComponent(ComponentDescriptor)}. Nothing is removed if the passed instance is not
-     * registered anymore, e.g. because another instance registered with an equal descriptor replaced it. It's needed
-     * for components which share the same descriptor and only differ by their instance (e.g. several components
-     * defined in wiki pages).
+     * way as {@link #unregisterComponent(ComponentDescriptor)}, but leaving the other instances registered with an
+     * equal descriptor. Nothing is removed if the passed instance is not registered anymore. It's needed for components
+     * which share the same descriptor and only differ by their instance (for example several components defined in
+     * wiki pages).
      *
      * @param <T> the component role type
      * @param componentDescriptor the component descriptor
-     * @param componentInstance the instance provided when registering the component
-     * @since 18.10.0RC1
+     * @param componentInstance the instance provided when registering the component; when {@code null}, it behaves
+     *     like {@link #unregisterComponent(ComponentDescriptor)}
+     * @since 19.0.0RC1
      */
     @Unstable
     default <T> void unregisterComponent(ComponentDescriptor<T> componentDescriptor, T componentInstance)
