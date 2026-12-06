@@ -258,20 +258,6 @@
               </processorProperties>
             </configuration>
           </execution>
-          <execution>
-            <id>spoon-test</id>
-            <goals>
-              <goal>check</goal>
-            </goals>
-            <configuration>
-              <!-- TODO: Set to false when https://github.com/INRIA/spoon/issues/3582 is fixed -->
-              <includeSource>true</includeSource>
-              <includeTest>true</includeTest>
-              <processors>
-                <processor>org.xwiki.tool.spoon.JUnit5JUnit4Processor</processor>
-              </processors>
-            </configuration>
-          </execution>
         </executions>
         <configuration>
           <skip>${xwiki.spoon.skip}</skip>

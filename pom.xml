@@ -127,7 +127,6 @@
     <hamcrest.version>3.0</hamcrest.version>
 
     <!-- JUnit -->
-    <junit.version>4.13.2</junit.version>
     <junit6.version>6.1.3</junit6.version>
 
     <surefire.version>3.6.1</surefire.version>
@@ -221,6 +220,7 @@
     <xwiki.enforcer.enforce-aopalliance.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-aopalliance.skip>
     <xwiki.enforcer.enforce-jakarta.activation.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-jakarta.activation.skip>
     <xwiki.enforcer.enforce-no-old-xwiki-commons.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-no-old-xwiki-commons.skip>
+    <xwiki.enforcer.enforce-no-junit4.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-no-junit4.skip>
     <xwiki.enforcer.enforce-upper-bounds.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-upper-bounds.skip>
     <xwiki.enforcer.enforce-java.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-java.skip>
     <xwiki.enforcer.enforce-apache-http5.skip>${xwiki.enforcer.skip}</xwiki.enforcer.enforce-apache-http5.skip>
@@ -1063,6 +1063,14 @@
         <groupId>com.google.guava</groupId>
         <artifactId>guava-testlib</artifactId>
         <version>${guava.version}</version>
+        <exclusions>
+          <!-- JUnit 4 is banned. Note that the testlib suite builders and testers (EqualsTester, NullPointerTester,
+               SerializableTester, ClassSanityTester, etc.) use JUnit 3/4 classes and thus can't be used. -->
+          <exclusion>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+          </exclusion>
+        </exclusions>
       </dependency>
       <dependency>
         <groupId>com.google.guava</groupId>
@@ -1428,11 +1436,6 @@
         <version>${hamcrest.version}</version>
       </dependency>
       <dependency>
-        <groupId>junit</groupId>
-        <artifactId>junit</artifactId>
-        <version>${junit.version}</version>
-      </dependency>
-      <dependency>
         <groupId>org.junit.jupiter</groupId>
         <artifactId>junit-jupiter</artifactId>
         <version>${junit6.version}</version>
@@ -1455,11 +1458,6 @@
       <dependency>
         <groupId>org.junit.platform</groupId>
         <artifactId>junit-platform-suite-api</artifactId>
-        <version>${junit6.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.junit.vintage</groupId>
-        <artifactId>junit-vintage-engine</artifactId>
         <version>${junit6.version}</version>
       </dependency>
       <dependency>
@@ -2384,6 +2382,33 @@
                     <exclude>org.xwiki.commons:xwiki-commons-extension-repository-xwiki-handler</exclude>
                     <exclude>org.xwiki.commons:xwiki-commons-extension-repository-xwiki-api</exclude>
                     <exclude>org.xwiki.commons:xwiki-commons-extension-repository-xwiki-model</exclude>
+                  </excludes>
+                </bannedDependencies>
+              </rules>
+            </configuration>
+          </execution>
+          <!-- Make sure that JUnit 3/4 and the JUnit 4-era jMock don't come back, directly or transitively, in any
+               scope: all tests are written with JUnit 5 and the JUnit 4 APIs mixed with the JUnit 5 ones lead to tests
+               that silently don't run. -->
+          <execution>
+            <id>enforce-no-junit4</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <skip>${xwiki.enforcer.enforce-no-junit4.skip}</skip>
+              <rules>
+                <bannedDependencies>
+                  <searchTransitive>true</searchTransitive>
+                  <message>
+                    JUnit 3/4 and jMock are not supported anymore: write tests with JUnit 5 (org.junit.jupiter) and
+                    Mockito. If a third-party library brings one of them transitively, exclude it from that dependency.
+                  </message>
+                  <excludes>
+                    <exclude>junit:*</exclude>
+                    <exclude>org.junit.vintage:*</exclude>
+                    <exclude>org.jmock:*</exclude>
+                    <exclude>jmock:*</exclude>
                   </excludes>
                 </bannedDependencies>
               </rules>
