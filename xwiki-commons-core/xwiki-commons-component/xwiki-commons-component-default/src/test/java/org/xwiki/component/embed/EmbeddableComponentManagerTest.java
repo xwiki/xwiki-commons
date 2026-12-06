@@ -1290,7 +1290,7 @@ class EmbeddableComponentManagerTest
     }
 
     @Test
-    void registerManyInstancesWithSameImplementation() throws Exception
+    void registerManyInstancesWithSameImplementation()
     {
         EmbeddableComponentManager ecm = new EmbeddableComponentManager();
 
