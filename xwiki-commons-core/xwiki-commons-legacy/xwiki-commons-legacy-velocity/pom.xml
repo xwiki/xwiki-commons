@@ -182,14 +182,6 @@
               </processorProperties>
             </configuration>
           </execution>
-          <execution>
-            <id>spoon-test</id>
-            <configuration>
-              <!-- Disable because Spoon doesn't see the JSONTool.parse() method we add using AspectJ. -->
-              <!-- TODO: Remove once https://github.com/INRIA/spoon/issues/3583 is fixed -->
-              <skip>true</skip>
-            </configuration>
-          </execution>
         </executions>
       </plugin>
     </plugins>
