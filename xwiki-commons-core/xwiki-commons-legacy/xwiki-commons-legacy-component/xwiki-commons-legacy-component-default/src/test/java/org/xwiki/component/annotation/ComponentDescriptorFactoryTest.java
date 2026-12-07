@@ -121,17 +121,17 @@ class ComponentDescriptorFactoryTest
     @Test
     void createComponentDescriptor()
     {
-        assertComponentDescriptor(RoleImpl.class, "default");
+        assertComponentDescriptor(RoleImpl.class, false);
     }
     
     /**
-     * Verify that we get the same result when we use a class that extends another class (i.e. inheritance
-     * works).
+     * Verify that the fields of the superclass are dependencies too, including the one hidden by a field with the same
+     * name in the subclass.
      */
     @Test
     void createComponentDescriptorWhenClassExtension()
     {
-        assertComponentDescriptor(SuperRoleImpl.class, "other");
+        assertComponentDescriptor(SuperRoleImpl.class, true);
     }
 
     @Test
@@ -145,7 +145,7 @@ class ComponentDescriptorFactoryTest
         assertEquals(ComponentInstantiationStrategy.SINGLETON, descriptors.get(0).getInstantiationStrategy());
     }
 
-    private <T> void assertComponentDescriptor(Class<? extends T> componentClass, String fieldRoleName)
+    private <T> void assertComponentDescriptor(Class<? extends T> componentClass, boolean hidesFieldRole)
     {
         ComponentDescriptorFactory factory = new ComponentDescriptorFactory();
         List<ComponentDescriptor<T>> descriptors =
@@ -160,15 +160,24 @@ class ComponentDescriptorFactoryTest
         assertEquals(ComponentInstantiationStrategy.SINGLETON, descriptor.getInstantiationStrategy());
 
         Collection<ComponentDependency> deps = descriptor.getComponentDependencies(); 
-        assertEquals(5, deps.size());
+        assertEquals(hidesFieldRole ? 6 : 5, deps.size());
         Iterator<ComponentDependency> it = deps.iterator();
+
+        ComponentDependency dep;
+        if (hidesFieldRole) {
+            // The field of the subclass comes first, and the field of the superclass with the same name, which it
+            // hides, is still a dependency of its own.
+            dep = it.next();
+            assertEquals("fieldRole", dep.getName());
+            assertEquals("other", dep.getRoleHint());
+        }
 
         // Test the following injection:
         //   @Requirement
         //   private FieldRole fieldRole;
-        ComponentDependency dep = it.next();
+        dep = it.next();
         assertEquals(FieldRole.class.getName(), dep.getRole().getName());
-        assertEquals(fieldRoleName, dep.getRoleHint());
+        assertEquals("default", dep.getRoleHint());
         assertEquals(FieldRole.class.getName(), dep.getMappingType().getName());
         assertEquals("fieldRole", dep.getName());
 

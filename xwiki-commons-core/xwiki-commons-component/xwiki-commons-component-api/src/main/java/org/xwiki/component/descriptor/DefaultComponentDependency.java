@@ -19,6 +19,7 @@
  */
 package org.xwiki.component.descriptor;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Arrays;
@@ -33,6 +34,7 @@ import jakarta.inject.Provider;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.xwiki.component.util.DefaultParameterizedType;
 import org.xwiki.component.util.ReflectionUtils;
+import org.xwiki.stability.Unstable;
 
 /**
  * Default implementation of {@link ComponentDependency}.
@@ -57,6 +59,11 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
     private String[] hints;
 
     /**
+     * @see #getField()
+     */
+    private Field field;
+
+    /**
      * Default constructor.
      */
     public DefaultComponentDependency()
@@ -74,6 +81,7 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
         super(dependency);
 
         setName(dependency.getName());
+        setField(dependency.getField());
         if (dependency.getHints() != null) {
             setHints(dependency.getHints().clone());
         }
@@ -89,6 +97,23 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
     public String[] getHints()
     {
         return this.hints;
+    }
+
+    @Override
+    public Field getField()
+    {
+        return this.field;
+    }
+
+    /**
+     * @param field the field to inject, see {@link #getField()}
+     * @since 19.0.0RC1
+     * @since 18.10.1
+     */
+    @Unstable
+    public void setField(Field field)
+    {
+        this.field = field;
     }
 
     /**
@@ -141,7 +166,7 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
     private boolean equals(ComponentDependency<?> dependency)
     {
         return super.equals(dependency) && Objects.equals(getName(), dependency.getName())
-            && Arrays.equals(getHints(), dependency.getHints());
+            && Arrays.equals(getHints(), dependency.getHints()) && Objects.equals(getField(), dependency.getField());
     }
 
     /**
@@ -159,6 +184,7 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
         builder.append(getRoleType());
         builder.append(getName());
         builder.append(getHints());
+        builder.append(getField());
 
         return builder.toHashCode();
     }
