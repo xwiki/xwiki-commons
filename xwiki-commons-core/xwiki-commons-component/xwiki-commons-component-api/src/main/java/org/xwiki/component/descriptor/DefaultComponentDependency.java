@@ -108,6 +108,7 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
     /**
      * @param field the field to inject, see {@link #getField()}
      * @since 19.0.0RC1
+     * @since 18.10.1
      */
     @Unstable
     public void setField(Field field)

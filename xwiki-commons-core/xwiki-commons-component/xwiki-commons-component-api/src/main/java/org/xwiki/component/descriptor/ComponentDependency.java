@@ -51,6 +51,7 @@ public interface ComponentDependency<T> extends ComponentRole<T>
      * @return the field to inject, or {@code null} when the dependency isn't bound to a field, in which case the
      *     first field named {@link #getName()} in the class hierarchy of the component is injected
      * @since 19.0.0RC1
+     * @since 18.10.1
      */
     @Unstable
     default Field getField()
