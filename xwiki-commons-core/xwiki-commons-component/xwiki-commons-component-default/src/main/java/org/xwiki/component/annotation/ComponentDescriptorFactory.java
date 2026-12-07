@@ -33,8 +33,8 @@ import jakarta.inject.Singleton;
 import org.xwiki.component.descriptor.ComponentDependency;
 import org.xwiki.component.descriptor.ComponentDescriptor;
 import org.xwiki.component.descriptor.ComponentInstantiationStrategy;
+import org.xwiki.component.descriptor.DefaultComponentDependency;
 import org.xwiki.component.descriptor.DefaultComponentDescriptor;
-import org.xwiki.component.util.ReflectionUtils;
 
 /**
  * Constructs a Component Descriptor out of a class definition that contains Annotations.
@@ -174,13 +174,9 @@ public class ComponentDescriptorFactory
         descriptor.setRoleTypePriority(roleTypePriority);
         descriptor.setRoleHintPriority(roleHintPriority);
 
-        // Set the injected fields.
-        // Note: that we need to find all fields since we can have some inherited fields
-        // which are annotated in a
-        // superclass. Since Java doesn't offer a method to return all fields we have to
-        // traverse all parent classes
-        // looking for declared fields.
-        for (Field field : ReflectionUtils.getAllFields(componentClass)) {
+        // Set the injected fields, including the ones declared in a superclass. A field of a superclass with the same
+        // name as a field of a subclass is a distinct field that needs to be injected too.
+        for (Field field : getAllDeclaredFields(componentClass)) {
             ComponentDependency<?> dependency = createComponentDependency(field);
             if (dependency != null) {
                 descriptor.addComponentDependency(dependency);
@@ -241,6 +237,40 @@ public class ComponentDescriptorFactory
             }
         }
 
+        // Bind the dependency to its field, so that the field is injected even when a subclass declares a field with
+        // the same name. The field is made accessible once here, as toggling the accessibility of a field shared by
+        // concurrent injections isn't thread safe.
+        if (dependency instanceof DefaultComponentDependency<?> defaultDependency
+            && defaultDependency.getField() == null && field.trySetAccessible()) {
+            defaultDependency.setField(field);
+        }
+
         return dependency;
+    }
+
+    /**
+     * @param componentClass the class of the component
+     * @return the fields declared by the class and its superclasses, including the fields hidden by a field with the
+     *     same name in a subclass, starting with the fields of the class
+     */
+    private static List<Field> getAllDeclaredFields(Class<?> componentClass)
+    {
+        List<Field> fields = new ArrayList<>();
+        for (Class<?> current = componentClass; current != null; current = current.getSuperclass()) {
+            Field[] declaredFields;
+            try {
+                declaredFields = current.getDeclaredFields();
+            } catch (NoClassDefFoundError e) {
+                // Name the class whose fields couldn't be loaded, to make component loading issues easier to debug.
+                throw new NoClassDefFoundError("Failed to get fields for class [" + current.getName()
+                    + "] because the class [" + e.getMessage() + "] couldn't be found in the ClassLoader.");
+            }
+            for (Field field : declaredFields) {
+                if (!field.isSynthetic()) {
+                    fields.add(field);
+                }
+            }
+        }
+        return fields;
     }
 }
