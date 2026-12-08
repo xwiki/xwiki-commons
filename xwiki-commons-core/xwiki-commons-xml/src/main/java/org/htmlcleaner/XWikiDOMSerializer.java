@@ -171,6 +171,7 @@ public class XWikiDOMSerializer extends DomSerializer
      * @param rootNode the HTML Cleaner root node to serialize
      * @return the W3C Document object
      * @since 19.0.0RC1
+     * @since 18.10.1
      */
     public Document createDOM(DOMImplementation domImplementation, TagNode rootNode)
     {
@@ -191,7 +192,7 @@ public class XWikiDOMSerializer extends DomSerializer
      * @deprecated use {@link #createDOM(DOMImplementation, TagNode)} instead, which doesn't need a
      *     {@link DocumentBuilder}
      */
-    @Deprecated(since = "19.0.0RC1")
+    @Deprecated(since = "18.10.1,19.0.0RC1")
     public Document createDOM(DocumentBuilder documentBuilder, TagNode rootNode) throws ParserConfigurationException
     {
         return createDOM(documentBuilder.getDOMImplementation(), rootNode);
