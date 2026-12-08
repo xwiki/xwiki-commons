@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -48,6 +49,9 @@ import org.xwiki.extension.ExtensionId;
 import org.xwiki.extension.ExtensionLicenseManager;
 import org.xwiki.extension.ExtensionNotFoundException;
 import org.xwiki.extension.ResolveException;
+import org.xwiki.extension.maven.internal.MavenUtils;
+import org.xwiki.extension.repository.DefaultExtensionRepositoryDescriptor;
+import org.xwiki.extension.repository.ExtensionRepository;
 import org.xwiki.extension.repository.ExtensionRepositoryDescriptor;
 import org.xwiki.extension.repository.ExtensionRepositoryManager;
 import org.xwiki.extension.repository.result.IterableResult;
@@ -283,6 +287,25 @@ class AetherDefaultRepositoryManagerTest
         assertEquals("type", extension.getType());
         assertEquals("test-maven",
             extension.getRepository().getDescriptor().getId());
+    }
+
+    @Test
+    void resolveSnapshotDependencyInSnapshotOnlyRepository() throws Exception
+    {
+        ExtensionRepository repository = addSnapshotOnlyRepository();
+
+        Extension extension = repository.resolve(new DefaultExtensionDependency(this.snapshotExtensionId.getId(),
+            new DefaultVersionConstraint(this.snapshotExtensionId.getVersion().getValue())));
+
+        assertEquals(this.snapshotExtensionId, extension.getId());
+    }
+
+    private ExtensionRepository addSnapshotOnlyRepository() throws Exception
+    {
+        ExtensionRepositoryDescriptor testMaven = this.repositoryManager.getRepository("test-maven").getDescriptor();
+
+        return this.repositoryManager.addRepository(new DefaultExtensionRepositoryDescriptor("test-maven-snapshots",
+            testMaven.getType(), testMaven.getURI(), Map.of(MavenUtils.REPOSITORY_PROPERTY_RELEASE, "false")));
     }
 
     @Test
@@ -626,6 +649,19 @@ class AetherDefaultRepositoryManagerTest
     }
 
     // Failures
+
+    @Test
+    void resolveReleaseDependencyInSnapshotOnlyRepository() throws Exception
+    {
+        ExtensionRepository repository = addSnapshotOnlyRepository();
+        ExtensionDependency dependency = new DefaultExtensionDependency(this.extensionId.getId(),
+            new DefaultVersionConstraint(this.extensionId.getVersion().getValue()));
+
+        ExtensionNotFoundException exception =
+            assertThrows(ExtensionNotFoundException.class, () -> repository.resolve(dependency));
+
+        assertEquals("Release versions are not allowed in this repository", exception.getMessage());
+    }
 
     @Test
     void resolveWithNotExistingVersion()
