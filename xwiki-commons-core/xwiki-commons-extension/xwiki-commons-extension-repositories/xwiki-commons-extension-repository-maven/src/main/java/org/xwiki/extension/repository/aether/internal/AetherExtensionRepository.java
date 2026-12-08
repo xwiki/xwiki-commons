@@ -576,8 +576,8 @@ public class AetherExtensionRepository extends AbstractExtensionRepository
 
     private AetherExtension resolveMaven(ExtensionDependency extensionDependency) throws ResolveException
     {
-        // Check if the passed version type is allowed
-        if (extensionDependency.getVersionConstraint().getRanges() == null) {
+        // Check if the passed version type is allowed (a constraint without range has an empty list of ranges)
+        if (extensionDependency.getVersionConstraint().getRanges().isEmpty()) {
             checkSnapshotSupport(extensionDependency.getVersionConstraint().getVersion());
         }
 
