@@ -56,11 +56,6 @@ class ArrayListConverterTest
     void convertFromString()
     {
         assertEquals(Arrays.asList("1", "2", "3"), this.converterManager.convert(ArrayList.class, "1, 2, 3"));
-    }
-
-    @Test
-    void convertFromStringWithBraces()
-    {
         assertEquals(List.of("1", "2"), this.converterManager.convert(ArrayList.class, "{1, 2}"));
         // The first and the last braces belong to two different values, so they are kept.
         assertEquals(List.of("{foo}", "{bar}"), this.converterManager.convert(ArrayList.class, "{foo},{bar}"));
