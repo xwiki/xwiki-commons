@@ -17,7 +17,7 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package org.xwiki.properties.converter.collection;
+package org.xwiki.properties.internal.converter;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -49,6 +49,7 @@ class CollectionValueSplitterTest
             Arguments.of("\"a\"b, c", List.of("\"a\"b", "c")),
             Arguments.of("{a, b}", List.of("a", "b")),
             Arguments.of(" {\"{a}\", 'b}'} ", List.of("{a}", "b}")),
+            Arguments.of("{{a},{b}}", List.of("{a}", "{b}")),
             Arguments.of("{foo},{bar}", List.of("{foo}", "{bar}")));
     }
 
