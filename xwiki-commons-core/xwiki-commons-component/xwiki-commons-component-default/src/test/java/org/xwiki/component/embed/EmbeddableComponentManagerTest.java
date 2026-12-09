@@ -19,10 +19,20 @@
  */
 package org.xwiki.component.embed;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.inject.Inject;
 
@@ -31,6 +41,7 @@ import jakarta.inject.Provider;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.InOrder;
 import org.slf4j.Logger;
 import org.xwiki.component.RoleImpl;
 import org.xwiki.component.TestRole;
@@ -62,8 +73,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /**
  * Unit tests for {@link EmbeddableComponentManager}.
@@ -869,6 +884,618 @@ class EmbeddableComponentManagerTest
         verify(cem).notifyComponentRegistered(cd2, ecm);
     }
 
+    /**
+     * Loads the passed class again with another class loader, like when a new version of an extension is installed.
+     */
+    private static Class<? extends TestRole> loadAgain(Class<? extends TestRole> implementation) throws Exception
+    {
+        String className = implementation.getName();
+        ClassLoader classLoader = new ClassLoader(EmbeddableComponentManagerTest.class.getClassLoader())
+        {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException
+            {
+                if (name.equals(className)) {
+                    synchronized (getClassLoadingLock(name)) {
+                        Class<?> loadedClass = findLoadedClass(name);
+                        if (loadedClass == null) {
+                            try (InputStream stream =
+                                getParent().getResourceAsStream(name.replace('.', '/') + ".class")) {
+                                byte[] bytes = stream.readAllBytes();
+                                loadedClass = defineClass(name, bytes, 0, bytes.length);
+                            } catch (IOException e) {
+                                throw new ClassNotFoundException(name, e);
+                            }
+                        }
+                        return loadedClass;
+                    }
+                }
+
+                return super.loadClass(name, resolve);
+            }
+        };
+        Class<? extends TestRole> loadedClass = classLoader.loadClass(className).asSubclass(TestRole.class);
+        assertNotSame(implementation, loadedClass);
+
+        return loadedClass;
+    }
+
+    private static DefaultComponentDescriptor<TestRole> createDescriptor(Class<? extends TestRole> implementation,
+        int roleHintPriority)
+    {
+        DefaultComponentDescriptor<TestRole> descriptor = new DefaultComponentDescriptor<>();
+        descriptor.setRoleType(TestRole.class);
+        descriptor.setImplementation(implementation);
+        descriptor.setRoleHintPriority(roleHintPriority);
+
+        return descriptor;
+    }
+
+    @Test
+    void unregisterOverridingComponent() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(RoleImpl.class, 1000);
+        ecm.registerComponent(cd1);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        // The last registered component wins in case of same priority
+        assertSame(OtherRoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+        assertEquals(List.of(cd2), ecm.getComponentDescriptorList(TestRole.class));
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        ecm.unregisterComponent(cd2);
+
+        // The overridden component is back
+        assertSame(RoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+        InOrder inOrder = inOrder(cem);
+        inOrder.verify(cem).notifyComponentUnregistered(cd2, ecm);
+        inOrder.verify(cem).notifyComponentRegistered(cd1, ecm);
+
+        ecm.unregisterComponent(cd1);
+
+        assertFalse(ecm.hasComponent(TestRole.class));
+    }
+
+    @Test
+    void unregisterComponentByRoleHintWhenOverridden() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(DisposableRoleImpl.class, 1000);
+        DisposableRoleImpl instance = new DisposableRoleImpl();
+        ecm.registerComponent(cd1, instance);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        ecm.unregisterComponent(TestRole.class, "default");
+
+        // The overridden component is unregistered too
+        assertFalse(ecm.hasComponent(TestRole.class));
+        assertTrue(instance.isFinalized());
+        verify(cem).notifyComponentUnregistered(cd2, ecm);
+        verifyNoMoreInteractions(cem);
+    }
+
+    @Test
+    void registerComponentWithSameImplementationFromOtherClassLoader() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        ecm.registerComponent(createDescriptor(RoleImpl.class, 1000));
+
+        Class<? extends TestRole> otherRoleImplClass = loadAgain(RoleImpl.class);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(otherRoleImplClass, 1000);
+        ecm.registerComponent(cd2);
+
+        assertSame(otherRoleImplClass, ecm.getInstance(TestRole.class).getClass());
+
+        // The previous version of the class was replaced and not hidden
+        ecm.unregisterComponent(cd2);
+        assertFalse(ecm.hasComponent(TestRole.class));
+    }
+
+    @Test
+    void registerComponentWithWorsePriority() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(RoleImpl.class, 500);
+        ecm.registerComponent(cd1);
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        // The component with the best priority stays active
+        assertSame(RoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+        verifyNoInteractions(cem);
+
+        ecm.unregisterComponent(cd1);
+
+        // The component registered with a worse priority was kept
+        assertSame(OtherRoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+        verify(cem).notifyComponentUnregistered(cd1, ecm);
+        verify(cem).notifyComponentRegistered(cd2, ecm);
+    }
+
+    @Test
+    void unregisterOverriddenComponent() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(RoleImpl.class, 1000);
+        ecm.registerComponent(cd1);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        // Unregister the hidden component
+        ecm.unregisterComponent(cd1);
+
+        assertSame(OtherRoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+        verifyNoInteractions(cem);
+
+        ecm.unregisterComponent(cd2);
+
+        // Nothing left to restore
+        assertFalse(ecm.hasComponent(TestRole.class));
+
+        // Unregistering a component which is not registered does nothing
+        ecm.unregisterComponent(cd2);
+        ecm.unregisterComponent(TestRole.class, "default");
+        verify(cem).notifyComponentUnregistered(cd2, ecm);
+        verifyNoMoreInteractions(cem);
+    }
+
+    @Test
+    void registerComponentWithSameImplementation() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(DisposableRoleImpl.class, 1000);
+        cd1.setInstantiationStrategy(ComponentInstantiationStrategy.SINGLETON);
+        ecm.registerComponent(cd1);
+        DisposableRoleImpl instance1 = ecm.getInstance(TestRole.class);
+        DefaultComponentDescriptor<TestRole> otherDescriptor = createDescriptor(OtherRoleImpl.class, 1500);
+        ecm.registerComponent(otherDescriptor);
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        // The same implementation replaces the previous registration whatever its priority, and the priority decides
+        // which component is active
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(DisposableRoleImpl.class, 2000);
+        cd2.setInstantiationStrategy(ComponentInstantiationStrategy.SINGLETON);
+        ecm.registerComponent(cd2);
+
+        assertTrue(instance1.isFinalized());
+        assertSame(OtherRoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+        InOrder inOrder = inOrder(cem);
+        inOrder.verify(cem).notifyComponentUnregistered(cd1, ecm);
+        inOrder.verify(cem).notifyComponentRegistered(otherDescriptor, ecm);
+
+        // The previous registration was replaced and not hidden
+        ecm.unregisterComponent(otherDescriptor);
+        assertEquals(List.of(cd2), ecm.getComponentDescriptorList(TestRole.class));
+        DisposableRoleImpl instance2 = ecm.getInstance(TestRole.class);
+        assertNotSame(instance1, instance2);
+
+        ecm.unregisterComponent(cd2);
+
+        assertFalse(ecm.hasComponent(TestRole.class));
+        assertTrue(instance2.isFinalized());
+    }
+
+    @Test
+    void registerSeveralInstancesOfSameImplementation() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // Like components defined in wiki pages, which share a generic implementation class
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(DisposableRoleImpl.class, 1000);
+        DisposableRoleImpl instance1 = new DisposableRoleImpl();
+        ecm.registerComponent(cd1, instance1);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(DisposableRoleImpl.class, 900);
+        DisposableRoleImpl instance2 = new DisposableRoleImpl();
+        ecm.registerComponent(cd2, instance2);
+
+        // Different instances with different descriptors are different components, so the first one is hidden and
+        // not replaced
+        assertSame(instance2, ecm.getInstance(TestRole.class));
+        assertFalse(instance1.isFinalized());
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        // Unregistering an instance which is not registered does nothing
+        ecm.unregisterComponent(cd2, new DisposableRoleImpl());
+        verifyNoInteractions(cem);
+
+        ecm.unregisterComponent(cd2, instance2);
+
+        assertSame(instance1, ecm.getInstance(TestRole.class));
+        assertTrue(instance2.isFinalized());
+        assertFalse(instance1.isFinalized());
+        InOrder inOrder = inOrder(cem);
+        inOrder.verify(cem).notifyComponentUnregistered(cd2, ecm);
+        inOrder.verify(cem).notifyComponentRegistered(cd1, ecm);
+
+        // Unregister a hidden instance
+        DisposableRoleImpl instance3 = new DisposableRoleImpl();
+        ecm.registerComponent(cd2, instance3);
+        ecm.unregisterComponent(cd1, instance1);
+
+        assertSame(instance3, ecm.getInstance(TestRole.class));
+        assertTrue(instance1.isFinalized());
+    }
+
+    @Test
+    void registerNewInstanceWithEqualDescriptor() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // Like a component defined in a wiki page copied to another page: both share the same descriptor
+        DefaultComponentDescriptor<TestRole> cd = createDescriptor(DisposableRoleImpl.class, 1000);
+        DisposableRoleImpl instance1 = new DisposableRoleImpl();
+        ecm.registerComponent(cd, instance1);
+        DisposableRoleImpl instance2 = new DisposableRoleImpl();
+        ecm.registerComponent(cd, instance2);
+
+        // The new instance hides the previous one instead of replacing it
+        assertSame(instance2, ecm.getInstance(TestRole.class));
+        assertFalse(instance1.isFinalized());
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        // Unregistering the active instance restores the previous one
+        ecm.unregisterComponent(cd, instance2);
+
+        assertSame(instance1, ecm.getInstance(TestRole.class));
+        assertTrue(instance2.isFinalized());
+        InOrder inOrder = inOrder(cem);
+        inOrder.verify(cem).notifyComponentUnregistered(cd, ecm);
+        inOrder.verify(cem).notifyComponentRegistered(cd, ecm);
+
+        // Unregistering by descriptor removes all the instances registered with an equal descriptor, so that none of
+        // them comes back
+        DisposableRoleImpl instance3 = new DisposableRoleImpl();
+        ecm.registerComponent(cd, instance3);
+        ecm.unregisterComponent(new DefaultComponentDescriptor<>(cd));
+
+        assertFalse(ecm.hasComponent(TestRole.class));
+        assertTrue(instance1.isFinalized());
+        assertTrue(instance3.isFinalized());
+    }
+
+    @Test
+    void registerSeveralInstancesWithoutImplementation() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // Like wiki macros, which are registered without any implementation class
+        DefaultComponentDescriptor<TestRole> cd1 = new DefaultComponentDescriptor<>();
+        cd1.setRoleType(TestRole.class);
+        TestRole instance1 = new RoleImpl();
+        ecm.registerComponent(cd1, instance1);
+        DefaultComponentDescriptor<TestRole> cd2 = new DefaultComponentDescriptor<>(cd1);
+        cd2.setRoleHintPriority(cd1.getRoleHintPriority() - 1);
+        TestRole instance2 = new OtherRoleImpl();
+        ecm.registerComponent(cd2, instance2);
+
+        assertSame(instance2, ecm.getInstance(TestRole.class));
+
+        ecm.unregisterComponent(cd2, instance2);
+
+        assertSame(instance1, ecm.getInstance(TestRole.class));
+
+        // With an equal descriptor too, the new instance hides the previous one
+        TestRole instance3 = new OtherRoleImpl();
+        ecm.registerComponent(cd1, instance3);
+
+        assertSame(instance3, ecm.getInstance(TestRole.class));
+
+        ecm.unregisterComponent(cd1, instance3);
+
+        assertSame(instance1, ecm.getInstance(TestRole.class));
+    }
+
+    @Test
+    void registerInstanceOfClassLoadedAgain() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // Like a script defining its component class and registering an instance of it each time it's executed
+        RoleImpl instance1 = new RoleImpl();
+        ecm.registerComponent(createDescriptor(RoleImpl.class, 1000), instance1);
+        RoleImpl instance2 = new RoleImpl();
+        ecm.registerComponent(createDescriptor(RoleImpl.class, 900), instance2);
+        DefaultComponentDescriptor<TestRole> otherDescriptor = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(otherDescriptor);
+
+        // Instances of the same class are different components
+        assertSame(instance2, ecm.getInstance(TestRole.class));
+
+        // An instance of the class loaded again replaces all the instances of the previous class
+        Class<? extends TestRole> reloadedClass = loadAgain(RoleImpl.class);
+        TestRole instance3 = reloadedClass.getConstructor().newInstance();
+        DefaultComponentDescriptor<TestRole> cd3 = createDescriptor(reloadedClass, 1000);
+        ecm.registerComponent(cd3, instance3);
+
+        assertSame(instance3, ecm.getInstance(TestRole.class));
+        ecm.unregisterComponent(cd3, instance3);
+        assertSame(OtherRoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+
+        // Whichever class is registered last wins, even when the previous class comes back
+        ecm.registerComponent(cd3, instance3);
+        RoleImpl instance4 = new RoleImpl();
+        DefaultComponentDescriptor<TestRole> cd4 = createDescriptor(RoleImpl.class, 1000);
+        ecm.registerComponent(cd4, instance4);
+
+        assertSame(instance4, ecm.getInstance(TestRole.class));
+        ecm.unregisterComponent(cd4, instance4);
+        assertSame(OtherRoleImpl.class, ecm.getInstance(TestRole.class).getClass());
+    }
+
+    @Test
+    void registerDescriptorAndInstanceOfSameImplementation() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd = createDescriptor(DisposableRoleImpl.class, 1000);
+        ecm.registerComponent(cd);
+        DisposableRoleImpl instance = new DisposableRoleImpl();
+        ecm.registerComponent(cd, instance);
+
+        // A provided instance doesn't replace the component created from the descriptor, it hides it
+        assertSame(instance, ecm.getInstance(TestRole.class));
+
+        ecm.unregisterComponent(cd, instance);
+
+        DisposableRoleImpl createdInstance = ecm.getInstance(TestRole.class);
+        assertNotSame(instance, createdInstance);
+        assertTrue(instance.isFinalized());
+    }
+
+    @Test
+    void registerSameInstanceWithAndWithoutImplementation() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DisposableRoleImpl instance = new DisposableRoleImpl();
+        ecm.registerComponent(createDescriptor(DisposableRoleImpl.class, 1000), instance);
+        DefaultComponentDescriptor<TestRole> cd = new DefaultComponentDescriptor<>();
+        cd.setRoleType(TestRole.class);
+        ecm.registerComponent(cd, instance);
+
+        // The same instance is the same component, so it's registered only once and kept
+        assertSame(instance, ecm.getInstance(TestRole.class));
+        assertFalse(instance.isFinalized());
+
+        ecm.unregisterComponent(cd, instance);
+
+        assertFalse(ecm.hasComponent(TestRole.class));
+    }
+
+    @Test
+    void registerManyInstancesWithSameImplementation()
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd = createDescriptor(DisposableRoleImpl.class, 1000);
+        for (int i = 0; i < 11; i++) {
+            ecm.registerComponent(cd, new DisposableRoleImpl());
+        }
+
+        // Probably the same component registered again without unregistering the previous instances
+        assertEquals(1, this.logCapture.size());
+        assertEquals("Component [" + cd + "] registered next to [10] other components with the same implementation,"
+            + " role type and role hint. They may be the same component registered again with new instances without"
+            + " unregistering the previous ones, which are then kept in memory.", this.logCapture.getMessage(0));
+
+        // Only logged once
+        ecm.registerComponent(cd, new DisposableRoleImpl());
+        assertEquals(1, this.logCapture.size());
+    }
+
+    @Test
+    void registerSameInstanceAgain() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DisposableRoleImpl instance = new DisposableRoleImpl();
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(DisposableRoleImpl.class, 1000);
+        ecm.registerComponent(cd1, instance);
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        // Registering the same component again changes nothing
+        ecm.registerComponent(createDescriptor(DisposableRoleImpl.class, 1000), instance);
+
+        assertSame(instance, ecm.getInstance(TestRole.class));
+        assertFalse(instance.isFinalized());
+        verifyNoInteractions(cem);
+
+        // Registering the same instance with another priority replaces the registration without disposing the instance
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(DisposableRoleImpl.class, 500);
+        ecm.registerComponent(cd2, instance);
+
+        assertSame(instance, ecm.getInstance(TestRole.class));
+        assertFalse(instance.isFinalized());
+        assertEquals(List.of(cd2), ecm.getComponentDescriptorList(TestRole.class));
+        InOrder inOrder = inOrder(cem);
+        inOrder.verify(cem).notifyComponentUnregistered(cd1, ecm);
+        inOrder.verify(cem).notifyComponentRegistered(cd2, ecm);
+    }
+
+    @Test
+    void registerSameDescriptorAgain() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd = createDescriptor(DisposableRoleImpl.class, 1000);
+        cd.setInstantiationStrategy(ComponentInstantiationStrategy.SINGLETON);
+        ecm.registerComponent(cd);
+        DisposableRoleImpl instance = ecm.getInstance(TestRole.class);
+
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        ecm.setComponentEventManager(cem);
+
+        DefaultComponentDescriptor<TestRole> cd2 = new DefaultComponentDescriptor<>(cd);
+        ecm.registerComponent(cd2);
+
+        // Some callers rely on registering again a descriptor to drop the cached singleton
+        assertTrue(instance.isFinalized());
+        assertNotSame(instance, ecm.getInstance(TestRole.class));
+        InOrder inOrder = inOrder(cem);
+        inOrder.verify(cem).notifyComponentUnregistered(cd, ecm);
+        inOrder.verify(cem).notifyComponentRegistered(cd2, ecm);
+
+        // Nothing is hidden
+        ecm.unregisterComponent(cd2);
+        assertFalse(ecm.hasComponent(TestRole.class));
+    }
+
+    @Test
+    void getInstanceListOrderWhenOverridden() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(RoleImpl.class, 1000);
+        cd1.setRoleHint("hint1");
+        ecm.registerComponent(cd1);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(RoleImpl.class, 1000);
+        cd2.setRoleHint("hint2");
+        ecm.registerComponent(cd2);
+
+        // An overriding component goes after the other ones, like a newly registered component
+        DefaultComponentDescriptor<TestRole> cd3 = createDescriptor(OtherRoleImpl.class, 1000);
+        cd3.setRoleHint("hint1");
+        ecm.registerComponent(cd3);
+
+        assertEquals(List.of("hint2", "hint1"), List.copyOf(ecm.getInstanceMap(TestRole.class).keySet()));
+        assertEquals(List.of(cd2, cd3), ecm.getComponentDescriptorList(TestRole.class));
+
+        // So does the overridden component when it's active again
+        ecm.unregisterComponent(cd3);
+
+        assertEquals(List.of(cd2, cd1), ecm.getComponentDescriptorList(TestRole.class));
+    }
+
+    @Test
+    void registerProviderOverridingBridgedProvider() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        ParameterizedType javaxRoleType = new DefaultParameterizedType(null, javax.inject.Provider.class, String.class);
+        DefaultComponentDescriptor<javax.inject.Provider<String>> javaxDescriptor = new DefaultComponentDescriptor<>();
+        javaxDescriptor.setRoleType(javaxRoleType);
+        javaxDescriptor.setImplementation(JavaXProvider.class);
+        javaxDescriptor.setRoleHintPriority(500);
+        ecm.registerComponent(javaxDescriptor);
+
+        // A jakarta Provider is registered even if the bridged javax Provider has a better priority
+        ParameterizedType jakartaRoleType = new DefaultParameterizedType(null, Provider.class, String.class);
+        DefaultComponentDescriptor<Provider<String>> jakartaDescriptor = new DefaultComponentDescriptor<>();
+        jakartaDescriptor.setRoleType(jakartaRoleType);
+        jakartaDescriptor.setImplementation(JakartaProvider.class);
+        jakartaDescriptor.setRoleHintPriority(1000);
+        ecm.registerComponent(jakartaDescriptor);
+
+        assertEquals("jakarta", ecm.<Provider<String>>getInstance(jakartaRoleType).get());
+
+        // And it's not lost when the javax Provider is unregistered
+        ecm.unregisterComponent(javaxDescriptor);
+
+        assertEquals("jakarta", ecm.<Provider<String>>getInstance(jakartaRoleType).get());
+    }
+
+    @Test
+    void lookupComponentFromAnotherThreadWhenRestored() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(RoleImpl.class, 1000);
+        ecm.registerComponent(cd1);
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        // Listeners (e.g. the observation manager) look up the restored component in reaction to the event, which
+        // would block if the event was sent while holding the lock
+        List<TestRole> lookedUpInstances = new ArrayList<>();
+        ComponentEventManager cem = mock(ComponentEventManager.class);
+        doAnswer(invocation -> lookedUpInstances.add(CompletableFuture
+            .supplyAsync(() -> assertDoesNotThrow(() -> ecm.<TestRole>getInstance(TestRole.class)))
+            .get(10, TimeUnit.SECONDS))).when(cem).notifyComponentRegistered(cd1, ecm);
+        ecm.setComponentEventManager(cem);
+
+        ecm.unregisterComponent(cd2);
+
+        assertEquals(1, lookedUpInstances.size());
+        assertSame(RoleImpl.class, lookedUpInstances.get(0).getClass());
+    }
+
+    @Test
+    void overrideSingletonComponent() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd1 = createDescriptor(DisposableRoleImpl.class, 1000);
+        cd1.setInstantiationStrategy(ComponentInstantiationStrategy.SINGLETON);
+        ecm.registerComponent(cd1);
+        DisposableRoleImpl instance1 = ecm.getInstance(TestRole.class);
+
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        // The hidden instance is disposed since the component manager can create it again
+        assertTrue(instance1.isFinalized());
+
+        ecm.unregisterComponent(cd2);
+
+        DisposableRoleImpl instance2 = ecm.getInstance(TestRole.class);
+        assertNotSame(instance1, instance2);
+        assertFalse(instance2.isFinalized());
+    }
+
+    @Test
+    void overrideComponentRegisteredWithInstance() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DisposableRoleImpl instance = new DisposableRoleImpl();
+        ecm.registerComponent(createDescriptor(DisposableRoleImpl.class, 1000), instance);
+
+        DefaultComponentDescriptor<TestRole> cd2 = createDescriptor(OtherRoleImpl.class, 1000);
+        ecm.registerComponent(cd2);
+
+        // The hidden instance is kept since the component manager can't create it again
+        assertFalse(instance.isFinalized());
+
+        ecm.unregisterComponent(cd2);
+
+        assertSame(instance, ecm.getInstance(TestRole.class));
+
+        ecm.registerComponent(createDescriptor(OtherRoleImpl.class, 1000));
+        ecm.dispose();
+
+        // Disposing the component manager disposes the hidden instance too
+        assertTrue(instance.isFinalized());
+    }
+
     @Test
     void dispose() throws Exception
     {
@@ -912,6 +1539,27 @@ class EmbeddableComponentManagerTest
         // We check that the last component which had its dispose() called is DisposableWithPriorityRoleImpl since
         // it has the lowest priority.
         assertEquals("DisposableWithPriorityRoleImpl", lastDisposedComponent);
+    }
+
+    @Test
+    void disposeHiddenInstancesFirst() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // The hidden instance has the lowest dispose priority, so it would be disposed last if it was disposed like
+        // the active components
+        DisposableWithPriorityRoleImpl hiddenInstance = new DisposableWithPriorityRoleImpl();
+        ecm.registerComponent(createDescriptor(DisposableWithPriorityRoleImpl.class, 1000), hiddenInstance);
+        DefaultComponentDescriptor<TestRole> cd = createDescriptor(DisposableRoleImpl.class, 1000);
+        cd.setInstantiationStrategy(ComponentInstantiationStrategy.SINGLETON);
+        ecm.registerComponent(cd);
+        DisposableRoleImpl activeInstance = ecm.getInstance(TestRole.class);
+
+        ecm.dispose();
+
+        assertTrue(hiddenInstance.isFinalized());
+        assertTrue(activeInstance.isFinalized());
+        assertEquals("DisposableRoleImpl", lastDisposedComponent);
     }
 
     @Test
@@ -1079,5 +1727,71 @@ class EmbeddableComponentManagerTest
             ecm.<ComponentWithJavaXProvider>getInstance(ComponentWithJavaXProvider.class, "jakarta").get());
         assertEquals("javax",
             ecm.<ComponentWithJavaXProvider>getInstance(ComponentWithJavaXProvider.class, "javax").get());
+    }
+
+    public static class CountingDisposableRoleImpl implements TestRole, Disposable
+    {
+        private final AtomicInteger disposeCount = new AtomicInteger();
+
+        @Override
+        public void dispose()
+        {
+            this.disposeCount.incrementAndGet();
+        }
+    }
+
+    @Test
+    void registerAndUnregisterStackedComponentsConcurrently() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        int threadCount = 8;
+        int iterations = 500;
+        List<CountingDisposableRoleImpl> instances = new CopyOnWriteArrayList<>();
+        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
+        try {
+            List<Future<?>> futures = new ArrayList<>();
+            for (int thread = 0; thread < threadCount; thread++) {
+                // A different descriptor for each thread, so that the instances registered by the various threads hide
+                // each other instead of replacing each other
+                int priority = thread;
+                futures.add(executor.submit(() -> {
+                    for (int i = 0; i < iterations; i++) {
+                        DefaultComponentDescriptor<TestRole> descriptor = new DefaultComponentDescriptor<>();
+                        descriptor.setRoleType(TestRole.class);
+                        descriptor.setRoleHint("stacked");
+                        descriptor.setRoleHintPriority(priority);
+                        descriptor.setImplementation(CountingDisposableRoleImpl.class);
+                        CountingDisposableRoleImpl instance = new CountingDisposableRoleImpl();
+                        instances.add(instance);
+
+                        ecm.registerComponent(descriptor, instance);
+                        // The instance registered by this thread is still there, active or hidden
+                        assertTrue(ecm.hasComponent(TestRole.class, "stacked"));
+                        assertNotNull(ecm.getInstance(TestRole.class, "stacked"));
+                        ecm.unregisterComponent(descriptor, instance);
+                    }
+
+                    return null;
+                }));
+            }
+            for (Future<?> future : futures) {
+                future.get(1, TimeUnit.MINUTES);
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+
+        assertFalse(ecm.hasComponent(TestRole.class, "stacked"));
+        assertEquals(threadCount * iterations, instances.size());
+        // Each instance was unregistered, and none of them was left hidden nor disposed twice
+        for (CountingDisposableRoleImpl instance : instances) {
+            assertEquals(1, instance.disposeCount.get());
+        }
+
+        ecm.dispose();
+        for (CountingDisposableRoleImpl instance : instances) {
+            assertEquals(1, instance.disposeCount.get());
+        }
     }
 }
