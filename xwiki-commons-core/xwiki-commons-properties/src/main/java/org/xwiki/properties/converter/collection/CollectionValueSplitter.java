@@ -21,6 +21,7 @@ package org.xwiki.properties.converter.collection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.xwiki.stability.Unstable;
@@ -29,12 +30,10 @@ import org.xwiki.stability.Unstable;
  * Reads the string form of a collection, written as {@link AbstractCollectionConverter} expects it, without splitting
  * the values on whitespaces.
  * <p>
- * The string is a comma-separated list of values, optionally wrapped in braces. A value can be put in double or single
- * quotes, a backslash escaping the next character inside the quotes, so that it can contain a comma, a brace or a
- * quote. Unlike {@link AbstractCollectionConverter}, a value without quotes is only delimited by the commas, so that
- * {@code My Space} stays one value, and a quote inside such a value is kept, so that {@code O'Brien} stays whole. This
- * is meant for the code that has to read values given without quotes, like the values saved before their quoting was
- * supported.
+ * The values are separated by commas and can be wrapped in braces. A value can be put in double or single quotes, a
+ * backslash escaping the next character, so that it can contain a comma, a brace or a quote. Unlike
+ * {@link AbstractCollectionConverter}, a value without quotes is only delimited by the commas, so that {@code My Space}
+ * and {@code O'Brien} stay whole. This is meant for values that may have been written by hand, without quotes.
  *
  * @version $Id$
  * @since 18.10.1
@@ -43,15 +42,17 @@ import org.xwiki.stability.Unstable;
 @Unstable
 public final class CollectionValueSplitter
 {
-    private static final char OPENING_BRACE = '{';
-
-    private static final char CLOSING_BRACE = '}';
-
     private static final char DELIMITER = ',';
 
     private static final char ESCAPE = '\\';
 
     private static final String QUOTES = "\"'";
+
+    private static final Pattern ESCAPED_CHARACTER = Pattern.compile("\\\\(.)");
+
+    private record Value(String text, boolean quoted)
+    {
+    }
 
     private CollectionValueSplitter()
     {
@@ -59,54 +60,31 @@ public final class CollectionValueSplitter
     }
 
     /**
-     * Splits the string form of a collection into its values.
-     * <ul>
-     * <li>The braces wrapping the whole string are removed, see {@link #removeWrappingBraces(String)}.</li>
-     * <li>The string is split on the commas that are not inside a quoted value.</li>
-     * <li>A value starting with a double or a single quote is read as quoted when the same quote closes it and only
-     * whitespaces follow it before the next comma. Its quotes are removed and its escaped characters are unescaped.
-     * Otherwise, the value is read as not quoted, quotes and backslashes included.</li>
-     * <li>A value without quotes is trimmed. A quoted value is kept as it is.</li>
-     * <li>The empty values are excluded.</li>
-     * </ul>
+     * Splits the string form of a collection on the commas outside the quoted values, after removing the braces
+     * wrapping it. A value is read as quoted only when its closing quote is followed by the next comma or by the end,
+     * whitespaces aside; otherwise its quotes are kept, like in {@code '90s}. The quoted values are unescaped, the
+     * other values are trimmed and the empty values are excluded.
      *
      * @param value the string form of the collection
      * @return the values of the collection
      */
     public static List<String> split(String value)
     {
-        List<String> values = new ArrayList<>();
         if (StringUtils.isBlank(value)) {
-            return values;
+            return List.of();
         }
 
-        String text = removeWrappingBraces(value);
-        int index = 0;
-        while (index < text.length()) {
-            index = skipWhitespaces(text, index);
-            int quotedValueEnd = getQuotedValueEnd(text, index);
-            String element;
-            int delimiterIndex;
-            if (quotedValueEnd < 0) {
-                delimiterIndex = getDelimiterIndex(text, index);
-                element = text.substring(index, delimiterIndex).trim();
-            } else {
-                delimiterIndex = getDelimiterIndex(text, quotedValueEnd + 1);
-                element = unescape(text.substring(index + 1, quotedValueEnd));
-            }
-            if (!element.isEmpty()) {
-                values.add(element);
-            }
-            index = delimiterIndex + 1;
-        }
-
-        return values;
+        return readValues(removeWrappingBraces(value)).stream()
+            .map(element -> element.quoted() ? ESCAPED_CHARACTER.matcher(element.text()).replaceAll("$1")
+                : element.text().trim())
+            .filter(element -> !element.isEmpty())
+            .toList();
     }
 
     /**
-     * Removes the braces wrapping the whole string form of a collection. They are removed only when the opening brace
-     * at the start is still open at the end, the braces inside quoted values being ignored. As a consequence,
-     * {@code {foo, bar}} gives {@code foo, bar} while {@code {foo},{bar}} is kept as it is.
+     * Removes the braces wrapping the whole string form of a collection, only when the opening brace at the start is
+     * still open at the end, the braces inside quoted values being ignored: {@code {foo, bar}} gives
+     * {@code foo, bar} while {@code {foo},{bar}} is kept as it is.
      *
      * @param value the string form of the collection
      * @return the trimmed string, without the braces wrapping it
@@ -114,71 +92,62 @@ public final class CollectionValueSplitter
     public static String removeWrappingBraces(String value)
     {
         String text = value.trim();
-        if (text.length() > 1 && text.charAt(0) == OPENING_BRACE && text.charAt(text.length() - 1) == CLOSING_BRACE) {
-            String content = text.substring(1, text.length() - 1);
-            if (!closesOpeningBrace(content)) {
-                return content;
-            }
+        if (text.length() < 2 || !text.startsWith("{") || !text.endsWith("}")) {
+            return text;
         }
 
-        return text;
-    }
-
-    /**
-     * @param content the string found between a starting opening brace and an ending closing brace
-     * @return whether a closing brace outside the quoted values closes the starting opening brace
-     */
-    private static boolean closesOpeningBrace(String content)
-    {
+        String content = text.substring(1, text.length() - 1);
         int depth = 0;
-        int index = 0;
-        while (index < content.length()) {
-            index = skipWhitespaces(content, index);
-            int quotedValueEnd = getQuotedValueEnd(content, index);
-            if (quotedValueEnd < 0) {
-                int delimiterIndex = getDelimiterIndex(content, index);
-                for (int i = index; i < delimiterIndex; i++) {
-                    char character = content.charAt(i);
-                    if (character == OPENING_BRACE) {
-                        depth++;
-                    } else if (character == CLOSING_BRACE && --depth < 0) {
-                        return true;
-                    }
+        for (Value element : readValues(content)) {
+            String unquotedText = element.quoted() ? "" : element.text();
+            for (char character : unquotedText.toCharArray()) {
+                depth += character == '{' ? 1 : 0;
+                depth -= character == '}' ? 1 : 0;
+                if (depth < 0) {
+                    return text;
                 }
-                index = delimiterIndex + 1;
-            } else {
-                index = getDelimiterIndex(content, quotedValueEnd + 1) + 1;
             }
         }
 
-        return false;
+        return content;
+    }
+
+    private static List<Value> readValues(String text)
+    {
+        List<Value> values = new ArrayList<>();
+        int index = 0;
+        while (index < text.length()) {
+            int start = index;
+            while (start < text.length() && Character.isWhitespace(text.charAt(start))) {
+                start++;
+            }
+            int closingQuote = getClosingQuoteIndex(text, start);
+            int delimiter = getDelimiterIndex(text, Math.max(start, closingQuote));
+            values.add(closingQuote < 0 ? new Value(text.substring(start, delimiter), false)
+                : new Value(text.substring(start + 1, closingQuote), true));
+            index = delimiter + 1;
+        }
+
+        return values;
     }
 
     /**
-     * @param text the string form of a collection
-     * @param start the index where a value starts, after its leading whitespaces
-     * @return the index of the closing quote of the value, or -1 when the value isn't read as quoted: it doesn't start
-     *     with a quote, the quote isn't closed, or something else than whitespaces follows the closing quote before the
-     *     next comma
+     * @return the index of the quote closing the value starting at the given index, or -1 when the value doesn't
+     *     start with a quote, the quote isn't closed, or the closing quote isn't followed by the next comma
      */
-    private static int getQuotedValueEnd(String text, int start)
+    private static int getClosingQuoteIndex(String text, int start)
     {
         if (start >= text.length() || QUOTES.indexOf(text.charAt(start)) < 0) {
             return -1;
         }
 
-        char quote = text.charAt(start);
         int index = start + 1;
         while (index < text.length()) {
             char character = text.charAt(index);
-            if (character == ESCAPE) {
-                index += 2;
-            } else if (character == quote) {
-                int afterQuote = skipWhitespaces(text, index + 1);
-                return afterQuote == text.length() || text.charAt(afterQuote) == DELIMITER ? index : -1;
-            } else {
-                index++;
+            if (character == text.charAt(start)) {
+                return text.substring(index + 1, getDelimiterIndex(text, index)).isBlank() ? index : -1;
             }
+            index += character == ESCAPE ? 2 : 1;
         }
 
         return -1;
@@ -188,32 +157,5 @@ public final class CollectionValueSplitter
     {
         int index = text.indexOf(DELIMITER, start);
         return index < 0 ? text.length() : index;
-    }
-
-    private static int skipWhitespaces(String text, int start)
-    {
-        int index = start;
-        while (index < text.length() && Character.isWhitespace(text.charAt(index))) {
-            index++;
-        }
-
-        return index;
-    }
-
-    private static String unescape(String quotedValue)
-    {
-        StringBuilder value = new StringBuilder(quotedValue.length());
-        int index = 0;
-        while (index < quotedValue.length()) {
-            char character = quotedValue.charAt(index);
-            if (character == ESCAPE && index + 1 < quotedValue.length()) {
-                index++;
-                character = quotedValue.charAt(index);
-            }
-            value.append(character);
-            index++;
-        }
-
-        return value.toString();
     }
 }
