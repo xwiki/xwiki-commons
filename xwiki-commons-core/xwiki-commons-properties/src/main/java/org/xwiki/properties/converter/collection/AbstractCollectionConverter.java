@@ -242,13 +242,7 @@ public abstract class AbstractCollectionConverter<T extends Collection> extends 
      */
     private String cleanValue(String value)
     {
-        // Trim any matching '{' and '}' delimiters
-        String cleanedValue = value.trim();
-        if (cleanedValue.startsWith("{") && cleanedValue.endsWith("}")) {
-            cleanedValue = cleanedValue.substring(1, cleanedValue.length() - 1);
-        }
-
-        return cleanedValue;
+        return CollectionValueSplitter.removeWrappingBraces(value);
     }
 
     /**
