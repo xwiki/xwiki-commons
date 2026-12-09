@@ -59,6 +59,9 @@ class ArrayListConverterTest
         assertEquals(List.of("1", "2"), this.converterManager.convert(ArrayList.class, "{1, 2}"));
         // The first and the last braces belong to two different values, so they are kept.
         assertEquals(List.of("{foo}", "{bar}"), this.converterManager.convert(ArrayList.class, "{foo},{bar}"));
+        // The braces inside the quoted values are ignored, whatever separates the values.
+        assertEquals(List.of("a}", "b"), this.converterManager.convert(ArrayList.class, "{\"a}\" \"b\"}"));
+        assertEquals(List.of("a", "}", "b"), this.converterManager.convert(ArrayList.class, "{a'}' b}"));
     }
 
     @Test

@@ -237,12 +237,50 @@ public abstract class AbstractCollectionConverter<T extends Collection> extends 
     }
 
     /**
+     * Removes the braces wrapping the whole value, only when the opening brace at the start is still open at the end,
+     * so that {@code {foo, bar}} gives {@code foo, bar} while {@code {foo},{bar}} is kept as it is.
+     *
      * @param value the string to cleanup
-     * @return the clean version of the string
+     * @return the trimmed string, without the braces wrapping it
      */
     private String cleanValue(String value)
     {
-        return CollectionValueSplitter.removeWrappingBraces(value);
+        String text = value.trim();
+        if (text.startsWith("{") && text.endsWith("}")) {
+            String content = text.substring(1, text.length() - 1);
+            if (!closesOpeningBrace(content)) {
+                return content;
+            }
+        }
+
+        return text;
+    }
+
+    /**
+     * @param content the string found between a starting opening brace and an ending closing brace
+     * @return whether a closing brace closes the starting opening brace, the braces inside quoted values being ignored
+     */
+    private boolean closesOpeningBrace(String content)
+    {
+        // Read the content the way it is parsed afterwards, so that the same values are seen as quoted.
+        StreamTokenizer tokenizer = createStreamTokenizer(content);
+        int depth = 0;
+        try {
+            while (tokenizer.nextToken() != StreamTokenizer.TT_EOF) {
+                String word = tokenizer.ttype == StreamTokenizer.TT_WORD ? tokenizer.sval : "";
+                for (char character : word.toCharArray()) {
+                    if (character == '{') {
+                        depth++;
+                    } else if (character == '}' && --depth < 0) {
+                        return true;
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new ConversionException("Failed to read the braces of [" + content + "]", e);
+        }
+
+        return false;
     }
 
     /**

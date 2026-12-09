@@ -17,29 +17,34 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package org.xwiki.properties.converter.collection;
+package org.xwiki.properties.internal.converter;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
-import org.xwiki.stability.Unstable;
+import org.xwiki.properties.converter.collection.AbstractCollectionConverter;
 
 /**
- * Reads the string form of a collection, written as {@link AbstractCollectionConverter} expects it, without splitting
- * the values on whitespaces.
+ * Reads the string form of a collection more leniently than {@link AbstractCollectionConverter}, for values that may
+ * have been written by hand, without quotes.
  * <p>
  * The values are separated by commas and can be wrapped in braces. A value can be put in double or single quotes, a
- * backslash escaping the next character, so that it can contain a comma, a brace or a quote. Unlike
- * {@link AbstractCollectionConverter}, a value without quotes is only delimited by the commas, so that {@code My Space}
- * and {@code O'Brien} stay whole. This is meant for values that may have been written by hand, without quotes.
+ * backslash escaping the next character, so that it can contain a comma, a brace or a quote. It differs from
+ * {@link AbstractCollectionConverter} in these ways:
+ * <ul>
+ * <li>a value without quotes is only delimited by the commas, so that {@code My Space} stays whole;</li>
+ * <li>a quote only starts a quoted value at the start of a value, so that {@code O'Brien} stays whole;</li>
+ * <li>a backslash inside quotes keeps the next character as it is, instead of reading a Java escape sequence like
+ * {@code \n};</li>
+ * <li>the empty values are excluded, quoted ones included.</li>
+ * </ul>
  *
  * @version $Id$
  * @since 18.10.1
  * @since 19.0.0RC1
  */
-@Unstable
 public final class CollectionValueSplitter
 {
     private static final char DELIMITER = ',';
@@ -89,10 +94,10 @@ public final class CollectionValueSplitter
      * @param value the string form of the collection
      * @return the trimmed string, without the braces wrapping it
      */
-    public static String removeWrappingBraces(String value)
+    private static String removeWrappingBraces(String value)
     {
         String text = value.trim();
-        if (text.length() < 2 || !text.startsWith("{") || !text.endsWith("}")) {
+        if (!text.startsWith("{") || !text.endsWith("}")) {
             return text;
         }
 
@@ -101,9 +106,9 @@ public final class CollectionValueSplitter
         for (Value element : readValues(content)) {
             String unquotedText = element.quoted() ? "" : element.text();
             for (char character : unquotedText.toCharArray()) {
-                depth += character == '{' ? 1 : 0;
-                depth -= character == '}' ? 1 : 0;
-                if (depth < 0) {
+                if (character == '{') {
+                    depth++;
+                } else if (character == '}' && --depth < 0) {
                     return text;
                 }
             }
