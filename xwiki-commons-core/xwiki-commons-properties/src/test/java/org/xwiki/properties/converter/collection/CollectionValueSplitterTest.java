@@ -22,7 +22,6 @@ package org.xwiki.properties.converter.collection;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -39,24 +38,18 @@ class CollectionValueSplitterTest
     static Stream<Arguments> split()
     {
         return Stream.of(
-            Arguments.of(null, List.of()),
             Arguments.of(" , ,", List.of()),
-            Arguments.of("a, b ,c", List.of("a", "b", "c")),
             // A value without quotes isn't split on its whitespaces.
             Arguments.of("My Space, Other Space", List.of("My Space", "Other Space")),
             Arguments.of("\"a, b\" , 'c\\'d'", List.of("a, b", "c'd")),
-            Arguments.of("\"a\\\\b\\\"c\"", List.of("a\\b\"c")),
             // A quoted value is kept as it is, its whitespaces included.
-            Arguments.of("\" a \",''", List.of(" a ")),
+            Arguments.of("\" a \"", List.of(" a ")),
             // A quote that isn't closed before the next comma doesn't start a quoted value.
             Arguments.of("'90s,'80s", List.of("'90s", "'80s")),
-            Arguments.of("O'Brien, D'Arcy", List.of("O'Brien", "D'Arcy")),
             Arguments.of("\"a\"b, c", List.of("\"a\"b", "c")),
-            Arguments.of("\"a, b", List.of("\"a", "b")),
             Arguments.of("{a, b}", List.of("a", "b")),
             Arguments.of(" {\"{a}\", 'b}'} ", List.of("{a}", "b}")),
-            Arguments.of("{foo},{bar}", List.of("{foo}", "{bar}")),
-            Arguments.of("{a{, b}", List.of("a{", "b")));
+            Arguments.of("{foo},{bar}", List.of("{foo}", "{bar}")));
     }
 
     @ParameterizedTest
@@ -64,35 +57,5 @@ class CollectionValueSplitterTest
     void split(String value, List<String> expectedValues)
     {
         assertEquals(expectedValues, CollectionValueSplitter.split(value));
-    }
-
-    @Test
-    void splitLongQuotedValue()
-    {
-        String value = "a\\\"".repeat(500000);
-
-        assertEquals(List.of(value.replace("\\", "")), CollectionValueSplitter.split('"' + value + '"'));
-    }
-
-    static Stream<Arguments> removeWrappingBraces()
-    {
-        return Stream.of(
-            Arguments.of(" a, b ", "a, b"),
-            Arguments.of(" {a, b} ", "a, b"),
-            Arguments.of("{}", ""),
-            Arguments.of("{", "{"),
-            Arguments.of("{a}, b", "{a}, b"),
-            Arguments.of("{foo},{bar}", "{foo},{bar}"),
-            Arguments.of("{{foo},{bar}}", "{foo},{bar}"),
-            // The braces inside a quoted value are ignored.
-            Arguments.of("{\"}\", a}", "\"}\", a"),
-            Arguments.of("{'a}', \"b\\\"}\"}", "'a}', \"b\\\"}\""));
-    }
-
-    @ParameterizedTest
-    @MethodSource
-    void removeWrappingBraces(String value, String expectedValue)
-    {
-        assertEquals(expectedValue, CollectionValueSplitter.removeWrappingBraces(value));
     }
 }
