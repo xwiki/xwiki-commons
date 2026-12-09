@@ -46,7 +46,10 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.codehaus.plexus.archiver.ArchiveEntry;
+import org.codehaus.plexus.archiver.util.DefaultFileSet;
 import org.codehaus.plexus.archiver.zip.ZipArchiver;
+import org.codehaus.plexus.components.io.fileselectors.FileInfo;
+import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 import org.dom4j.Document;
 import org.dom4j.Element;
 import org.dom4j.Node;
@@ -524,7 +527,12 @@ public class XARMojo extends AbstractXARMojo
         MavenArchiver.parseBuildOutputTimestamp(this.outputTimestamp)
             .ifPresent(timestamp -> archiver.configureReproducibleBuild(FileTime.from(timestamp)));
 
-        archiver.addDirectory(sourceDir, getIncludes(), getExcludes());
+        DefaultFileSet fileSet = DefaultFileSet.fileSet(sourceDir).prefixed("")
+            .includeExclude(getIncludes(), getExcludes()).includeEmptyDirs(false);
+        // Only files are XAR entries: since plexus-io 3.8.3 the parent directories of the included files are returned
+        // too, even when empty directories are excluded.
+        fileSet.setFileSelectors(new FileSelector[] { FileInfo::isFile });
+        archiver.addFileSet(fileSet);
         generatePackageXml(generatedPackageFile, archiver.getFiles().values());
         archiver.addFile(generatedPackageFile, PACKAGE_XML);
     }
