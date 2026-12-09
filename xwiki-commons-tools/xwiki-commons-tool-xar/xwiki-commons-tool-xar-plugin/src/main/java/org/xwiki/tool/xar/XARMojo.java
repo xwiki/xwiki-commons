@@ -529,8 +529,8 @@ public class XARMojo extends AbstractXARMojo
 
         DefaultFileSet fileSet = DefaultFileSet.fileSet(sourceDir).prefixed("")
             .includeExclude(getIncludes(), getExcludes()).includeEmptyDirs(false);
-        // Only files are XAR entries: since plexus-io 3.8.3 the parent directories of the included files are returned
-        // too, even when empty directories are excluded.
+        // Only files are XAR entries: plexus-io also returns the parent directories of the included files, even when
+        // empty directories are excluded.
         fileSet.setFileSelectors(new FileSelector[] { FileInfo::isFile });
         archiver.addFileSet(fileSet);
         generatePackageXml(generatedPackageFile, archiver.getFiles().values());
