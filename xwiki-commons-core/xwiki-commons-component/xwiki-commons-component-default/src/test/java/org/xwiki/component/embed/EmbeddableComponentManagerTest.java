@@ -23,6 +23,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.inject.Inject;
 
@@ -789,6 +790,89 @@ class EmbeddableComponentManagerTest
 
         assertNotNull(ecm.getInstance(TestRole.class));
         assertNotSame(roleImpl, ecm.getInstance(TestRole.class));
+    }
+
+    @Test
+    void releaseComponentWithoutImplementation() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // A component registered with an instance but without implementation class, as a wiki macro.
+        DefaultComponentDescriptor<TestRole> cd = new DefaultComponentDescriptor<>();
+        cd.setRoleType(TestRole.class);
+        TestRole roleImpl = new RoleImpl();
+        ecm.registerComponent(cd, roleImpl);
+
+        ecm.release(roleImpl);
+
+        ComponentLookupException exception =
+            assertThrows(ComponentLookupException.class, () -> ecm.getInstance(TestRole.class));
+        assertEquals("Failed to lookup component [null] identified by type [interface org.xwiki.component.TestRole]"
+            + " and hint [default]", exception.getMessage());
+    }
+
+    @Test
+    void getInstanceWhenComponentReplacedDuringLookup() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        // Components registered with an instance but without implementation class, as a wiki macro.
+        DefaultComponentDescriptor<TestRole> cd = new DefaultComponentDescriptor<>();
+        cd.setRoleType(TestRole.class);
+        cd.setRoleHint("hint");
+        ecm.registerComponent(cd, new RoleImpl());
+        TestRole newInstance = new RoleImpl();
+
+        AtomicBoolean replaced = new AtomicBoolean();
+        ecm.setParent(new EmbeddableComponentManager()
+        {
+            @Override
+            public <T> ComponentDescriptor<T> getComponentDescriptor(Type role, String hint)
+            {
+                // Called by the lookup after it found the local entry: simulate another thread replacing the component
+                // at that moment.
+                if (!replaced.getAndSet(true)) {
+                    ecm.registerComponent(cd, newInstance);
+                }
+
+                return super.getComponentDescriptor(role, hint);
+            }
+        });
+
+        assertSame(newInstance, ecm.getInstance(TestRole.class, "hint"));
+    }
+
+    @Test
+    void getInstanceWhenComponentUnregisteredDuringLookup() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> cd = new DefaultComponentDescriptor<>();
+        cd.setRoleType(TestRole.class);
+        cd.setRoleHint("hint");
+        cd.setImplementation(DisposableRoleImpl.class);
+        ecm.registerComponent(cd);
+        DisposableRoleImpl instance = ecm.getInstance(TestRole.class, "hint");
+
+        ecm.setParent(new EmbeddableComponentManager()
+        {
+            @Override
+            public <T> ComponentDescriptor<T> getComponentDescriptor(Type role, String hint)
+            {
+                // Called by the lookup after it found the local entry: simulate another thread unregistering the
+                // component at that moment.
+                ecm.unregisterComponent(role, hint);
+
+                return super.getComponentDescriptor(role, hint);
+            }
+        });
+
+        // The lookup doesn't create a new instance of the unregistered component, which nothing would dispose.
+        ComponentLookupException exception =
+            assertThrows(ComponentLookupException.class, () -> ecm.getInstance(TestRole.class, "hint"));
+        assertEquals("Can't find descriptor for the component with type [interface org.xwiki.component.TestRole] and"
+            + " hint [hint]", exception.getMessage());
+        assertTrue(instance.isFinalized());
     }
 
     @Test
