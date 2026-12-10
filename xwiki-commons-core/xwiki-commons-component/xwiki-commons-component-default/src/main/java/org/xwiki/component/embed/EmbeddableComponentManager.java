@@ -94,6 +94,13 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
 
         boolean constructing = false;
 
+        /**
+         * Whether the entry was removed from the Component Manager. Its instance is released at the same time, so a
+         * lookup that found the entry before its removal must not create a new instance from it. Guarded by the entry's
+         * monitor.
+         */
+        private boolean unregistered;
+
         ComponentEntry(ComponentDescriptor<R> descriptor, R instance)
         {
             this.descriptor = descriptor;
@@ -110,6 +117,21 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         public String toString()
         {
             return this.descriptor.toString();
+        }
+    }
+
+    /**
+     * Thrown when the instance of a component is requested from an entry that has been unregistered in the meantime
+     * (e.g. by another thread replacing the component), so that the lookup can be done again on the current entry.
+     */
+    private static final class UnregisteredComponentException extends ComponentLookupException
+    {
+        private static final long serialVersionUID = 1L;
+
+        UnregisteredComponentException(ComponentDescriptor<?> descriptor)
+        {
+            super("The component with type [%s] and hint [%s] has been unregistered while it was being looked up"
+                .formatted(descriptor.getRoleType(), descriptor.getRoleHint()));
         }
     }
 
@@ -301,6 +323,17 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
     @Override
     public <T> T getInstance(Type roleType, String roleHint) throws ComponentLookupException
     {
+        try {
+            return getRegisteredInstance(roleType, roleHint);
+        } catch (UnregisteredComponentException e) {
+            // The component was unregistered (or replaced, as a wiki macro whose page is saved) after its entry was
+            // found: look it up again, to get the component registered now, if any.
+            return getInstance(roleType, roleHint);
+        }
+    }
+
+    private <T> T getRegisteredInstance(Type roleType, String roleHint) throws ComponentLookupException
+    {
         T instance;
 
         ComponentEntry<T> componentEntry = (ComponentEntry<T>) getComponentEntry(roleType, roleHint, true);
@@ -336,10 +369,15 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
     {
         try {
             return getComponentInstance(componentEntry);
+        } catch (UnregisteredComponentException e) {
+            throw e;
         } catch (Throwable e) {
+            // The implementation class is optional: a component registered with only an instance (e.g. a wiki macro)
+            // may not have one.
+            Class<?> implementation = componentEntry.descriptor.getImplementation();
             throw new ComponentLookupException(
                 String.format("Failed to lookup component [%s] identified by type [%s] and hint [%s]",
-                    componentEntry.descriptor.getImplementation().getName(), componentEntry.descriptor.getRoleType(),
+                    implementation != null ? implementation.getName() : null, componentEntry.descriptor.getRoleType(),
                     componentEntry.descriptor.getRoleHint()),
                 e);
         }
@@ -743,6 +781,10 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
                     // Re-check in case it has been created while we were waiting
                     if (componentEntry.instance != null) {
                         instance = componentEntry.instance;
+                    } else if (componentEntry.unregistered) {
+                        // The instance was released by the unregistration: creating a new one would make it impossible
+                        // to dispose, and is not even possible for a component registered without implementation.
+                        throw new UnregisteredComponentException(descriptor);
                     } else if (componentEntry.constructing) {
                         throw new ComponentLookupException(
                             "Detected component construction cycle for component [%s] of hint [%s]."
@@ -885,6 +927,10 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
 
             if (componentEntry != null) {
                 ComponentDescriptor<?> oldDescriptor = componentEntry.descriptor;
+
+                synchronized (componentEntry) {
+                    componentEntry.unregistered = true;
+                }
 
                 // We don't want the component manager to dispose itself just because it's not registered as component*
                 // anymore
