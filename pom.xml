@@ -179,7 +179,7 @@
 
     <!-- Infinispan and Protostream -->
     <protostream.version>6.0.14</protostream.version>
-    <infinispan.version>16.3.2</infinispan.version>
+    <infinispan.version>16.3.3</infinispan.version>
 
     <!-- AWS SDK -->
     <aws.java.sdk.version>2.60.0</aws.java.sdk.version>
