@@ -382,7 +382,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         } catch (UnregisteredComponentException e) {
             throw e;
         } catch (Throwable e) {
-            // A component registered with an instance (e.g. a wiki macro) has no implementation class.
+            // The implementation class is optional: a component registered with only an instance (e.g. a wiki macro)
+            // may not have one.
             Class<?> implementation = componentEntry.descriptor.getImplementation();
             throw new ComponentLookupException(
                 String.format("Failed to lookup component [%s] identified by type [%s] and hint [%s]",
