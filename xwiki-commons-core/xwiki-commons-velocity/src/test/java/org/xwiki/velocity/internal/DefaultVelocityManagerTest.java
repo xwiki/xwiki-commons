@@ -280,6 +280,33 @@ class DefaultVelocityManagerTest
             + ".newInstance())$object.size()", DEFAULT_TEMPLATE_NAME);
     }
 
+    private static String hyphenWarning(String identifier, int column)
+    {
+        return "Deprecated usage of a hyphen in the Velocity identifier [" + identifier
+            + "] in template [mytemplate] at line 1, column " + column
+            + ": rename it (hyphens won't be supported anymore in identifiers in the next major version of Velocity)";
+    }
+
+    @Test
+    void evaluateWithHyphenatedIdentifiers() throws Exception
+    {
+        assertEvaluate("value value", "#set($foo-bar = {'my-key': 'value'})$foo-bar.my-key $foo-bar.get('my-key')",
+            DEFAULT_TEMPLATE_NAME);
+
+        assertEquals(hyphenWarning("foo-bar", 6), this.logCapture.getMessage(0));
+        assertEquals(hyphenWarning("foo-bar", 37), this.logCapture.getMessage(1));
+        assertEquals(hyphenWarning("my-key", 46), this.logCapture.getMessage(2));
+        assertEquals(hyphenWarning("foo-bar", 53), this.logCapture.getMessage(3));
+    }
+
+    @Test
+    void evaluateWithHyphenatedIdentifiersAndDeprecatedLogDisabled() throws Exception
+    {
+        when(this.loggerConfiguration.isDeprecatedLogEnabled()).thenReturn(false);
+
+        assertEvaluate("value", "#set($foo-bar = 'value')$foo-bar", DEFAULT_TEMPLATE_NAME);
+    }
+
     @Test
     void evaluateMacroIsolation() throws Exception
     {
