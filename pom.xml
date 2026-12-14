@@ -127,8 +127,10 @@
     <junit.platform.version>1.14.4</junit.platform.version>
     <junit.vintage.version>${junit5.version}</junit.vintage.version>
 
-    <surefire.version>3.5.6</surefire.version>
+    <surefire.version>3.7.0</surefire.version>
     <failsafe.version>${surefire.version}</failsafe.version>
+    <skipTests>false</skipTests>
+    <skipITs>${skipTests}</skipITs>
 
     <!-- Mock libraries -->
     <mockito.version>5.25.0</mockito.version>
@@ -2513,7 +2515,7 @@
             <!-- We want to show nested stack traces to see what is the real problem when a test fails! -->
             <trimStackTrace>false</trimStackTrace>
             <includes>
-              <include>**/*Test.class</include>
+              <include>**/*Test.java</include>
             </includes>
             <systemPropertyVariables>
               <!-- Used to automatically register our custom JUnit5 Extensions using the service loader mechanism.
@@ -2551,6 +2553,7 @@
           <!-- Lock down plugin version for build reproducibility -->
           <version>${failsafe.version}</version>
           <configuration>
+            <skipITs>${skipITs}</skipITs>
             <!-- By default, we want to make sure we only run AllIT since that runs all the tests, and
                  starting/stopping XWiki only once for the whole suite -->
             <includes>
@@ -2562,8 +2565,11 @@
                  we need to know it in order to fix it! -->
             <failIfNoTests>true</failIfNoTests>
             <systemPropertyVariables>
+              <!-- Make skip* Maven properties available as system properties -->
+              <skipTests>${skipTests}</skipTests>
+              <skipITs>${skipITs}</skipITs>
               <!-- See description of the "xwiki.test.verifyRunningXWikiAtStart" property above. -->
-		          <xwiki.test.verifyRunningXWikiAtStart>${xwiki.test.verifyRunningXWikiAtStart}</xwiki.test.verifyRunningXWikiAtStart>
+              <xwiki.test.verifyRunningXWikiAtStart>${xwiki.test.verifyRunningXWikiAtStart}</xwiki.test.verifyRunningXWikiAtStart>
               <!-- Used to automatically register our custom JUnit5 Extensions using the service loader mechanism.
                    We also need to have the JAR containing our extensions visible to JUnit5's ClassLoader. This is
                    done in xwiki-commons-core/pom.xml and xwiki-platform/pom.xml as otherwise it would cause a cyclic
