@@ -76,17 +76,11 @@ public class HyphenatedIdentifierDetector
 
     private String getIdentifier(Node node)
     {
-        String identifier;
-        if (node instanceof ASTReference reference) {
-            identifier = reference.getRootString();
-        } else if (node instanceof ASTIdentifier property) {
-            identifier = property.getIdentifier();
-        } else if (node instanceof ASTMethod method) {
-            identifier = method.getMethodName();
-        } else {
-            identifier = null;
-        }
-
-        return identifier;
+        return switch (node) {
+            case ASTReference reference -> reference.getRootString();
+            case ASTIdentifier property -> property.getIdentifier();
+            case ASTMethod method -> method.getMethodName();
+            default -> null;
+        };
     }
 }
