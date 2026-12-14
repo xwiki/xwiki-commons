@@ -241,6 +241,21 @@ class DefaultVelocityManagerTest
     }
 
     /**
+     * Verify that the methods restricted by the default configuration ({@code introspector.restrict.methods}) cannot
+     * be called.
+     */
+    @Test
+    void evaluateWithRestrictedMethod() throws Exception
+    {
+        assertEvaluate("$bool.getBoolean('java.home')", "#set($bool = true)$bool.getBoolean('java.home')",
+            DEFAULT_TEMPLATE_NAME);
+
+        assertEquals(
+            "Cannot retrieve method getBoolean from object of class java.lang.Boolean due to security restrictions.",
+            logCapture.getMessage(0));
+    }
+
+    /**
      * Verify that the default configuration allows #setting existing variables to null.
      */
     @Test

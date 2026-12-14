@@ -129,6 +129,9 @@ public class DefaultVelocityConfiguration implements Initializable, VelocityConf
         // * Keep original variable name when passing null parameter
         // * Use global context as default value for missing macro parameters
         this.defaultProperties.setProperty(RuntimeConstants.VM_ENABLE_BC_MODE, Boolean.TRUE.toString());
+        // * Don't log warnings about the deprecated behaviors we keep on purpose (hyphens in identifiers, lenient
+        // math, etc.)
+        this.defaultProperties.setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, Boolean.FALSE.toString());
 
         // Enable the extra scope variables $template and $macro, similar to $foreach
         this.defaultProperties.setProperty(RuntimeConstants.CONTEXT_SCOPE_CONTROL + ".template",
