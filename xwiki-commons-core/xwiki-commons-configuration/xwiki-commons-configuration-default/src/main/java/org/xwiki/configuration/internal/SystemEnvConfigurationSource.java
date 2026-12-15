@@ -22,6 +22,7 @@ package org.xwiki.configuration.internal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
@@ -62,6 +63,23 @@ public class SystemEnvConfigurationSource extends AbstractPropertiesConfiguratio
      */
     public static final String PREFIX = "XCONF_";
 
+    /**
+     * The maximum number of encoded keys to remember, to not keep growing if configuration keys are generated.
+     */
+    private static final int ENV_KEY_CACHE_SIZE = 10000;
+
+    /**
+     * The environment variable name of each property: this source is checked on every configuration lookup (to allow
+     * overwriting any property from the environment), and encoding the property name each time is costly.
+     */
+    private final Map<String, String> envKeys = new ConcurrentHashMap<>();
+
+    /**
+     * Whether at least one environment variable starts with {@link #PREFIX}, computed once since the environment can't
+     * change while the JVM is running.
+     */
+    private Boolean hasConfigEnv;
+
     Map<String, String> getenv()
     {
         return System.getenv();
@@ -76,7 +94,7 @@ public class SystemEnvConfigurationSource extends AbstractPropertiesConfiguratio
     @Override
     public <T> T getPropertyInternal(String key)
     {
-        if (key == null) {
+        if (key == null || !hasConfigEnv()) {
             return null;
         }
 
@@ -102,7 +120,7 @@ public class SystemEnvConfigurationSource extends AbstractPropertiesConfiguratio
     @Override
     public boolean containsKeyInternal(String key)
     {
-        if (key == null) {
+        if (key == null || !hasConfigEnv()) {
             return false;
         }
 
@@ -169,7 +187,31 @@ public class SystemEnvConfigurationSource extends AbstractPropertiesConfiguratio
         }
     }
 
+    private boolean hasConfigEnv()
+    {
+        if (this.hasConfigEnv == null) {
+            this.hasConfigEnv = getenv().keySet().stream().anyMatch(k -> k.startsWith(PREFIX));
+        }
+
+        return this.hasConfigEnv;
+    }
+
     private String toEnvKey(String property)
+    {
+        String envKey = this.envKeys.get(property);
+
+        if (envKey == null) {
+            envKey = encodeEnvKey(property);
+
+            if (this.envKeys.size() < ENV_KEY_CACHE_SIZE) {
+                this.envKeys.put(property, envKey);
+            }
+        }
+
+        return envKey;
+    }
+
+    private String encodeEnvKey(String property)
     {
         if (property.isEmpty()) {
             return PREFIX;
