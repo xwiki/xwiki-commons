@@ -48,6 +48,7 @@ import org.xwiki.velocity.VelocityManager;
 import org.xwiki.velocity.VelocityTemplate;
 import org.xwiki.velocity.XWikiVelocityException;
 import org.xwiki.velocity.internal.directive.TryCatchDirective;
+import org.xwiki.velocity.internal.util.HyphenatedIdentifierDetector;
 
 /**
  * Note: This class should be moved to the Velocity module. However this is not possible right now since we need to
@@ -152,6 +153,13 @@ public class DefaultVelocityManager implements VelocityManager, Initializable
             throw new XWikiVelocityException("Cannot start the Velocity engine", e);
         }
 
+        // Report the identifiers containing a hyphen since they won't be supported anymore in the next major version
+        // of Velocity
+        if (runtime.getBoolean(RuntimeConstants.PARSER_HYPHEN_ALLOWED, false)
+            && this.loggerConfiguration.isDeprecatedLogEnabled()) {
+            runtime.setApplicationAttribute(HyphenatedIdentifierDetector.class, new HyphenatedIdentifierDetector());
+        }
+
         return runtime;
     }
 
@@ -184,6 +192,12 @@ public class DefaultVelocityManager implements VelocityManager, Initializable
 
         // Compile the template
         template.compile(source);
+
+        // Report the deprecated syntax found in the template
+        if (runtimeInstance.getApplicationAttribute(
+            HyphenatedIdentifierDetector.class) instanceof HyphenatedIdentifierDetector detector) {
+            detector.detect(template.getTemplate());
+        }
 
         return template;
     }
