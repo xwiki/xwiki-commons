@@ -31,6 +31,10 @@
   <name>XWiki Commons - Root POM</name>
   <packaging>pom</packaging>
   <properties>
+    <!-- Forbidden javax APIs: new code uses jakarta, see
+         https://forum.xwiki.org/t/new-code-uses-jakarta-rather-than-javax/19211. Legacy classes still using them are
+         listed in the forbiddenapis <excludes> of their module. -->
+    <xwiki.forbiddenapis.skip>false</xwiki.forbiddenapis.skip>
     <!-- By default legacy dependencies are forbidden -->
     <xwiki.enforcer.no-legacy-dependencies.skip>${xwiki.enforcer.skip}</xwiki.enforcer.no-legacy-dependencies.skip>
     <!-- By default we perform checks on the POM content -->
@@ -75,6 +79,101 @@
           <compilerArgument>-parameters</compilerArgument>
           <testCompilerArgument>-parameters</testCompilerArgument>
         </configuration>
+      </plugin>
+      <!-- Fail the build when Java code (main and test) uses a javax API that has a jakarta replacement. There is one
+           execution per banned package. A module still using such an API in legacy code redeclares the execution
+           with the same id and lists the classes in its <excludes> (class file patterns), for example
+           org/xwiki/Foo.class and org/xwiki/Foo$*.class. A permanent exception uses @SuppressForbidden instead. -->
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <configuration>
+          <skip>${xwiki.forbiddenapis.skip}</skip>
+          <!-- A module is not required to have all the javax APIs on its classpath. -->
+          <ignoreSignaturesOfMissingClasses>true</ignoreSignaturesOfMissingClasses>
+          <!-- Optional dependencies are often excluded, so classes referenced by the checked code can be absent. -->
+          <failOnMissingClasses>false</failOnMissingClasses>
+          <failOnUnsupportedJava>false</failOnUnsupportedJava>
+          <suppressAnnotations>
+            <suppressAnnotation>org.xwiki.stability.SuppressForbidden</suppressAnnotation>
+          </suppressAnnotations>
+        </configuration>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <phase>process-test-classes</phase>
+            <goals>
+              <goal>check</goal>
+              <goal>testCheck</goal>
+            </goals>
+            <configuration>
+              <signatures>
+                @defaultMessage New code must use jakarta.inject, see https://forum.xwiki.org/t/19211
+                javax.inject.**
+              </signatures>
+            </configuration>
+          </execution>
+          <execution>
+            <id>forbidden-javax-servlet</id>
+            <phase>process-test-classes</phase>
+            <goals>
+              <goal>check</goal>
+              <goal>testCheck</goal>
+            </goals>
+            <configuration>
+              <signatures>
+                @defaultMessage New code must use jakarta.servlet, see https://forum.xwiki.org/t/19211
+                javax.servlet.**
+              </signatures>
+            </configuration>
+          </execution>
+          <execution>
+            <id>forbidden-javax-mail</id>
+            <phase>process-test-classes</phase>
+            <goals>
+              <goal>check</goal>
+              <goal>testCheck</goal>
+            </goals>
+            <configuration>
+              <signatures>
+                @defaultMessage New code must use jakarta.mail, see https://forum.xwiki.org/t/19211
+                javax.mail.**
+              </signatures>
+            </configuration>
+          </execution>
+          <execution>
+            <id>forbidden-javax-validation</id>
+            <phase>process-test-classes</phase>
+            <goals>
+              <goal>check</goal>
+              <goal>testCheck</goal>
+            </goals>
+            <configuration>
+              <signatures>
+                @defaultMessage New code must use jakarta.validation, see https://forum.xwiki.org/t/19211
+                javax.validation.**
+              </signatures>
+            </configuration>
+          </execution>
+          <execution>
+            <id>forbidden-javax-annotation</id>
+            <phase>process-test-classes</phase>
+            <goals>
+              <goal>check</goal>
+              <goal>testCheck</goal>
+            </goals>
+            <configuration>
+              <signatures>
+                @defaultMessage New code must use the jakarta.annotation equivalent, see https://forum.xwiki.org/t/19211
+                javax.annotation.PostConstruct
+                javax.annotation.PreDestroy
+                javax.annotation.Priority
+                javax.annotation.Resource
+                javax.annotation.Generated
+              </signatures>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <!-- We want to force packaging the license resources in the produced XWiki artifacts -->
       <plugin>
