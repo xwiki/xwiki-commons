@@ -27,6 +27,7 @@ import java.util.Set;
 
 import org.apache.velocity.util.introspection.SecureIntrospectorImpl;
 import org.slf4j.Logger;
+import org.xwiki.stability.Unstable;
 
 /**
  * {@link SecureIntrospectorImpl} is way too restrictive with allowed {@link Class} methods.
@@ -47,6 +48,23 @@ public class SecureIntrospector extends SecureIntrospectorImpl
     public SecureIntrospector(String[] badClasses, String[] badPackages, Logger log)
     {
         super(badClasses, badPackages, log);
+
+        this.whitelistedMethods = new HashMap<>();
+        this.prepareWhitelistClass();
+        this.prepareWhiteListFile();
+    }
+
+    /**
+     * @param badClasses forbidden classes (and the classes extending or implementing them)
+     * @param badPackages forbidden packages
+     * @param badMethods forbidden methods, each one in the form {@code fully.qualified.ClassName.methodName}
+     * @param log the log
+     * @since 19.0.0RC1
+     */
+    @Unstable
+    public SecureIntrospector(String[] badClasses, String[] badPackages, String[] badMethods, Logger log)
+    {
+        super(badClasses, badPackages, badMethods, log);
 
         this.whitelistedMethods = new HashMap<>();
         this.prepareWhitelistClass();

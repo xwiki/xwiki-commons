@@ -142,7 +142,20 @@ public class DefaultVelocityManager implements VelocityManager, Initializable
         runtime.setApplicationAttribute(ComponentManager.class.getName(), componentManager);
 
         // Set up properties
-        initializeProperties(runtime, velocityConfiguration.getProperties());
+        Properties configurationProperties = velocityConfiguration.getProperties();
+        initializeProperties(runtime, configurationProperties);
+
+        // Velocity logs at init a deprecation warning for each deprecated behavior enabled in the configuration, but
+        // XWiki keeps some of them on purpose for retro compatibility (hyphens in identifiers, lenient math) and
+        // there is nothing a script author could do about those warnings. So, unless explicitly configured, we
+        // disable the deprecation warnings during init and enable them right after (if the logging of deprecated
+        // usages is enabled), to still report the deprecated syntax found in the scripts (like a backslash right
+        // before the closing quote of a string).
+        boolean deprecationWarnConfigured = configurationProperties != null
+            && configurationProperties.containsKey(RuntimeConstants.RUNTIME_DEPRECATION_WARN);
+        if (!deprecationWarnConfigured) {
+            runtime.setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, Boolean.FALSE.toString());
+        }
 
         // Set up directives
         runtime.loadDirective(TryCatchDirective.class.getName());
@@ -151,6 +164,11 @@ public class DefaultVelocityManager implements VelocityManager, Initializable
             runtime.init();
         } catch (Exception e) {
             throw new XWikiVelocityException("Cannot start the Velocity engine", e);
+        }
+
+        if (!deprecationWarnConfigured && this.loggerConfiguration.isDeprecatedLogEnabled()) {
+            // Modify the live configuration since RuntimeInstance#setProperty has no effect after init
+            runtime.getConfiguration().setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, Boolean.TRUE.toString());
         }
 
         // Report the identifiers containing a hyphen since they won't be supported anymore in the next major version
