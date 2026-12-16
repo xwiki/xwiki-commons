@@ -29,6 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xwiki.component.annotation.Component;
 import org.xwiki.component.annotation.Role;
+import org.xwiki.stability.SuppressForbidden;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -47,6 +48,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * @version $Id$
  * @since 3.1M1
  */
+// Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+@SuppressForbidden
 class GuiceCompatibilityTest
 {
     @Role
@@ -54,6 +57,8 @@ class GuiceCompatibilityTest
     {
     }
 
+    // Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Named("name")
     @Singleton
@@ -61,6 +66,8 @@ class GuiceCompatibilityTest
     {
     }
 
+    // Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public static class FieldRoleImpl2 implements FieldRole
@@ -72,6 +79,8 @@ class GuiceCompatibilityTest
     {
     }
 
+    // Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public static class ProviderImpl implements Provider<FieldRole>
@@ -88,12 +97,16 @@ class GuiceCompatibilityTest
     {
     }
 
+    // Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public static class GenericFieldRoleImpl<T> implements GenericFieldRole<T>
     {
     }
 
+    // Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Named("whatever")
     @Singleton
@@ -137,6 +150,8 @@ class GuiceCompatibilityTest
         }
     }
 
+    // Guice 5.1.0 only understands javax.inject, this is needed until Guice is upgraded to 7.
+    @SuppressForbidden
     public class TestModule extends AbstractModule
     {
         @Override

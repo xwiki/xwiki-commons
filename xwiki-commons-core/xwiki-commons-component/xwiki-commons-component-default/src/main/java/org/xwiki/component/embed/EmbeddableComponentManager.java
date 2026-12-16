@@ -61,6 +61,7 @@ import org.xwiki.component.manager.NamespacedComponentManager;
 import org.xwiki.component.phase.Disposable;
 import org.xwiki.component.util.DefaultParameterizedType;
 import org.xwiki.component.util.ReflectionUtils;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Simple implementation of {@link ComponentManager} to be used when using some XWiki modules standalone.
@@ -523,6 +524,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         }
     }
 
+    // Legacy components may still inject javax.inject.Provider, so the javax Provider must be handled.
+    @SuppressForbidden
     private ComponentEntry<?> tryOtherProvider(Type roleType, String roleHint)
     {
         ComponentEntry<?> entry = null;
@@ -709,6 +712,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         }
     }
 
+    // Legacy components may still inject javax.inject.Provider, so the javax Provider must be handled.
+    @SuppressForbidden
     protected Object getDependencyInstance(ComponentDescriptor<?> descriptor, Object parentInstance,
         ComponentDependency<?> dependency) throws ComponentLookupException
     {
@@ -757,6 +762,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
         return fieldValue;
     }
 
+    // Legacy components may still inject javax.inject.Provider, so the javax Provider must be handled.
+    @SuppressForbidden
     protected javax.inject.Provider<?> createGenericProvider(ComponentDescriptor<?> descriptor,
         ComponentDependency<?> dependency)
     {

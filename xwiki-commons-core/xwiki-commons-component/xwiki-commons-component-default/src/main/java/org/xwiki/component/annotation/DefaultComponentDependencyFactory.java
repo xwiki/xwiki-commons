@@ -27,6 +27,7 @@ import jakarta.inject.Named;
 import org.xwiki.component.descriptor.ComponentDependency;
 import org.xwiki.component.descriptor.DefaultComponentDependency;
 import org.xwiki.component.util.ReflectionUtils;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Uses {@link javax.inject.Inject} and {@link javax.inject.Named} annotations to recognize a Component Dependency.
@@ -36,6 +37,8 @@ import org.xwiki.component.util.ReflectionUtils;
  */
 public class DefaultComponentDependencyFactory extends AbstractComponentDependencyFactory
 {
+    // Legacy components keep javax.inject.Inject and Provider fields, so both namespaces are read.
+    @SuppressForbidden
     @Override
     public ComponentDependency createComponentDependency(Field field)
     {
@@ -48,6 +51,8 @@ public class DefaultComponentDependencyFactory extends AbstractComponentDependen
         return dependency;
     }
 
+    // Legacy components keep javax.inject.Inject and Provider fields, so both namespaces are read.
+    @SuppressForbidden
     private DefaultComponentDependency createDependency(Field field)
     {
         DefaultComponentDependency dependency = new DefaultComponentDependency();

@@ -34,6 +34,7 @@ import jakarta.inject.Provider;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.xwiki.component.util.DefaultParameterizedType;
 import org.xwiki.component.util.ReflectionUtils;
+import org.xwiki.stability.SuppressForbidden;
 import org.xwiki.stability.Unstable;
 
 /**
@@ -43,6 +44,8 @@ import org.xwiki.stability.Unstable;
  * @version $Id$
  * @since 1.7M1
  */
+// Both javax.inject.Provider and jakarta Provider are supported as a dependency role.
+@SuppressForbidden
 public class DefaultComponentDependency<T> extends DefaultComponentRole<T> implements ComponentDependency<T>
 {
     private static final Set<Class<?>> SPECIAL_ROLES =

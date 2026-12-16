@@ -30,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.xwiki.component.util.DefaultParameterizedType;
+import org.xwiki.stability.SuppressForbidden;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,6 +42,8 @@ import static org.mockito.Mockito.mock;
  * @version $Id$
  * @since 1.8.1
  */
+// Tests the support of the javax.inject annotations kept for legacy components.
+@SuppressForbidden
 class JavaxComponentAnnotationLoaderTest
 {
     @SuppressWarnings("deprecation")
@@ -55,6 +58,8 @@ class JavaxComponentAnnotationLoaderTest
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class RoleImpl implements ExtendedRole
@@ -65,6 +70,8 @@ class JavaxComponentAnnotationLoaderTest
      * Note that even though it's not necessary we implement Role to ensure that the SuperRoleImpl component will only
      * be registered once.
      */
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class SuperRoleImpl extends RoleImpl implements NotGenericRole<String>
@@ -72,18 +79,24 @@ class JavaxComponentAnnotationLoaderTest
     }
 
     // Test overrides with priorities (see components.txt file)
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(value = "test")
     @Singleton
     public class SimpleRole implements NotGenericRole<String>
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(value = "test")
     @Singleton
     public class OverrideRole implements NotGenericRole<String>
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Named("customprovider")
     @Singleton
@@ -101,12 +114,16 @@ class JavaxComponentAnnotationLoaderTest
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class GenericComponent implements GenericRole<String>
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     @SuppressWarnings("rawtypes")
@@ -118,12 +135,16 @@ class JavaxComponentAnnotationLoaderTest
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class ExtendingGenericComponent extends AbstractGenericComponent<String>
     {
     }
 
+    // Tests the support of the javax.inject annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     @SuppressWarnings("rawtypes")

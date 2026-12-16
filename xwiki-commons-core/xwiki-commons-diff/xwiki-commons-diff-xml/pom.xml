@@ -46,4 +46,43 @@
       <version>${project.version}</version>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/diff/xml/internal/AbstractXMLDiffMarker.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/AbstractXMLDiffMarker$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/CharacterStringSplitter.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/CharacterStringSplitter$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/DefaultStringSplitter.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/DefaultStringSplitter$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/DefaultXMLDiff.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/DefaultXMLDiff$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/DefaultXMLDiffConfiguration.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/DefaultXMLDiffConfiguration$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLDiffConfiguration.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLDiffConfiguration$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLDiffMarker.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLDiffMarker$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLDiffPruner.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLDiffPruner$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLImageEmbedder.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/HTMLImageEmbedder$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/UnifiedHTMLDiffManager.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/UnifiedHTMLDiffManager$*.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/WordStringSplitter.class</exclude>
+                <exclude>org/xwiki/diff/xml/internal/WordStringSplitter$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

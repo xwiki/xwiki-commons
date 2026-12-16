@@ -65,6 +65,7 @@ import org.xwiki.crypto.signer.SignerFactory;
 import org.xwiki.crypto.signer.internal.factory.BcDSAwithSHA1SignerFactory;
 import org.xwiki.crypto.signer.internal.factory.BcSHA1withRsaSignerFactory;
 import org.xwiki.crypto.signer.internal.factory.DefaultSignerFactory;
+import org.xwiki.stability.SuppressForbidden;
 import org.xwiki.test.annotation.ComponentList;
 import org.xwiki.test.junit5.mockito.ComponentTest;
 import org.xwiki.test.junit5.mockito.InjectComponentManager;
@@ -271,6 +272,8 @@ class BcX509CertificateGeneratorFactoryTest extends AbstractPKIXTest
         checkRootSigned(certificate, 1);
     }
 
+    // Calls the X509Rfc822Name API that still exposes javax.mail.internet.InternetAddress.
+    @SuppressForbidden
     @Test
     void generateEndEntitySignedCertificateVersion3() throws Exception
     {

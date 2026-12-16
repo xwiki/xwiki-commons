@@ -25,6 +25,7 @@ import javax.inject.Provider;
 
 import org.xwiki.component.manager.ComponentLookupException;
 import org.xwiki.component.manager.ComponentManager;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Wrapper used to expose a {@link Provider} as a {@link javax.inject.Provider}.
@@ -33,6 +34,8 @@ import org.xwiki.component.manager.ComponentManager;
  * @version $Id$
  * @since 17.0.0RC1
  */
+// Exposes a jakarta Provider as a javax.inject.Provider for components still injecting the javax one.
+@SuppressForbidden
 public class JakartaJavaxProvider<T> implements Provider<T>
 {
     private final ComponentManager componentManager;

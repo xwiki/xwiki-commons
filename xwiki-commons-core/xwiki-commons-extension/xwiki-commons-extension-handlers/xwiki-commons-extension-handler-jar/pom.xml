@@ -76,4 +76,57 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/extension/jar/JarExtensionHandlerTest.class</exclude>
+                <exclude>org/xwiki/extension/jar/JarExtensionHandlerTest$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/TestJarExtensionClassLoaderManager.class</exclude>
+                <exclude>org/xwiki/extension/jar/TestJarExtensionClassLoaderManager$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarExtensionHandler.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarExtensionHandler$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarExtensionJobFinishingListener.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarExtensionJobFinishingListener$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarExtenssionContext.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarExtenssionContext$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarLoader.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/JarLoader$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/WebjarArtifactTypeConverter.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/WebjarArtifactTypeConverter$*.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/WebjarNodeArtifactTypeConverter.class</exclude>
+                <exclude>org/xwiki/extension/jar/internal/handler/WebjarNodeArtifactTypeConverter$*.class</exclude>
+                <exclude>packagefile/installedextensiononnamespace/DefaultTestInstalledComponent.class</exclude>
+                <exclude>packagefile/installedextensiononnamespace/DefaultTestInstalledComponent$*.class</exclude>
+                <exclude>packagefile/installedextensiononroot/DefaultTestInstalledComponent.class</exclude>
+                <exclude>packagefile/installedextensiononroot/DefaultTestInstalledComponent$*.class</exclude>
+                <exclude>packagefile/jarextension/DefaultTestComponent.class</exclude>
+                <exclude>packagefile/jarextension/DefaultTestComponent$*.class</exclude>
+                <exclude>packagefile/jarextension/TestListener.class</exclude>
+                <exclude>packagefile/jarextension/TestListener$*.class</exclude>
+                <exclude>packagefile/jarextensionwithdeps/DefaultTestComponentWithDeps.class</exclude>
+                <exclude>packagefile/jarextensionwithdeps/DefaultTestComponentWithDeps$*.class</exclude>
+                <exclude>packagefile/jarupgrade1/DefaultOldComponent.class</exclude>
+                <exclude>packagefile/jarupgrade1/DefaultOldComponent$*.class</exclude>
+                <exclude>packagefile/jarupgrade1/DefaultTestComponent.class</exclude>
+                <exclude>packagefile/jarupgrade1/DefaultTestComponent$*.class</exclude>
+                <exclude>packagefile/jarupgrade2/DefaultNewComponent.class</exclude>
+                <exclude>packagefile/jarupgrade2/DefaultNewComponent$*.class</exclude>
+                <exclude>packagefile/jarupgrade2/DefaultTestComponent.class</exclude>
+                <exclude>packagefile/jarupgrade2/DefaultTestComponent$*.class</exclude>
+                <exclude>packagefile/jarupgradenewdependency/OtherNewComponent.class</exclude>
+                <exclude>packagefile/jarupgradenewdependency/OtherNewComponent$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

@@ -130,4 +130,39 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityConfiguration.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityConfiguration$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityContextFactory.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityContextFactory$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityManager.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityManager$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityManagerTest.class</exclude>
+                <exclude>org/xwiki/velocity/internal/DefaultVelocityManagerTest$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/InternalVelocityEngine.class</exclude>
+                <exclude>org/xwiki/velocity/internal/InternalVelocityEngine$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/ServicesVelocityContextInitializer.class</exclude>
+                <exclude>org/xwiki/velocity/internal/ServicesVelocityContextInitializer$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/VelocityExecutionContextInitializer.class</exclude>
+                <exclude>org/xwiki/velocity/internal/VelocityExecutionContextInitializer$*.class</exclude>
+                <exclude>org/xwiki/velocity/internal/util/VelocityDetector.class</exclude>
+                <exclude>org/xwiki/velocity/internal/util/VelocityDetector$*.class</exclude>
+                <exclude>org/xwiki/velocity/introspection/MethodArgumentUberspectorTest.class</exclude>
+                <exclude>org/xwiki/velocity/introspection/MethodArgumentUberspectorTest$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

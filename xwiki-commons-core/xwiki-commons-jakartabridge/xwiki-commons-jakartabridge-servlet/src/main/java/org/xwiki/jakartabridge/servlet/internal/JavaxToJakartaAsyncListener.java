@@ -26,11 +26,14 @@ import javax.servlet.AsyncListener;
 
 import org.xwiki.jakartabridge.internal.AbstractJavaxToJakartaWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaAsyncListener extends AbstractJavaxToJakartaWrapper<jakarta.servlet.AsyncListener>
     implements AsyncListener
 {

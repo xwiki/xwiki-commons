@@ -49,5 +49,32 @@
       <artifactId>commons-beanutils</artifactId>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/configuration/internal/AbstractConfigurationSourceProvider.class</exclude>
+                <exclude>org/xwiki/configuration/internal/AbstractConfigurationSourceProvider$*.class</exclude>
+                <exclude>org/xwiki/configuration/internal/DefaultConfigurationSourceProvider.class</exclude>
+                <exclude>org/xwiki/configuration/internal/DefaultConfigurationSourceProvider$*.class</exclude>
+                <exclude>org/xwiki/configuration/internal/MemoryConfigurationSource.class</exclude>
+                <exclude>org/xwiki/configuration/internal/MemoryConfigurationSource$*.class</exclude>
+                <exclude>org/xwiki/configuration/internal/RestrictedConfigurationSourceProvider.class</exclude>
+                <exclude>org/xwiki/configuration/internal/RestrictedConfigurationSourceProvider$*.class</exclude>
+                <exclude>org/xwiki/configuration/internal/VoidConfigurationSource.class</exclude>
+                <exclude>org/xwiki/configuration/internal/VoidConfigurationSource$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
        

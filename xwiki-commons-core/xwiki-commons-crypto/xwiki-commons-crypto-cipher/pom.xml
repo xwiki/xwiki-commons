@@ -49,6 +49,45 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
       </plugin>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/crypto/cipher/internal/asymmetric/factory/AbstractBcAsymmetricCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/asymmetric/factory/AbstractBcAsymmetricCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/asymmetric/factory/BcRsaOaepCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/asymmetric/factory/BcRsaOaepCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/asymmetric/factory/BcRsaOaepCipherFactoryTest.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/asymmetric/factory/BcRsaOaepCipherFactoryTest$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/AbstractBcSymmetricCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/AbstractBcSymmetricCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcAesCbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcAesCbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcBlowfishCbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcBlowfishCbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcCast5CbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcCast5CbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcCast6CbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcCast6CbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcDesCbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcDesCbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcDesEdeCbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcDesEdeCbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcRc2CbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcRc2CbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcRc5b128CbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcRc5b128CbcPaddedCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcRc5b64CbcPaddedCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/cipher/internal/symmetric/factory/BcRc5b64CbcPaddedCipherFactory$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

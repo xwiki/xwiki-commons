@@ -29,18 +29,23 @@ import jakarta.servlet.ServletSecurityElement;
 
 import org.xwiki.jakartabridge.internal.AbstractJakartaToJavaxWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <T> the exact type of jakarta.servlet.ServletRegistration
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxServletRegistration<T extends javax.servlet.ServletRegistration>
     extends AbstractJakartaToJavaxWrapper<T> implements ServletRegistration
 {
     /**
      * @version $Id$
      */
+    // This bridge class converts between javax.servlet and jakarta.servlet types.
+    @SuppressForbidden
     public static class Dynamic extends JakartaToJavaxServletRegistration<javax.servlet.ServletRegistration.Dynamic>
         implements ServletRegistration.Dynamic
     {

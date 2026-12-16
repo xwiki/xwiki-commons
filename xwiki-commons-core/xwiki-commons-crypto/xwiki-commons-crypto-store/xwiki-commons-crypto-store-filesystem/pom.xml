@@ -57,4 +57,25 @@
       <artifactId>commons-io</artifactId>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/crypto/store/filesystem/internal/AbstractX509FileSystemStore.class</exclude>
+                <exclude>org/xwiki/crypto/store/filesystem/internal/AbstractX509FileSystemStore$*.class</exclude>
+                <exclude>org/xwiki/crypto/store/filesystem/internal/X509KeyFileSystemStore.class</exclude>
+                <exclude>org/xwiki/crypto/store/filesystem/internal/X509KeyFileSystemStore$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

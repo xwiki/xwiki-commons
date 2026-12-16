@@ -26,12 +26,15 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletResponse;
 
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <R> the type of http servlet response
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaHttpServletResponse<R extends jakarta.servlet.http.HttpServletResponse>
     extends JavaxToJakartaServletResponse<R> implements HttpServletResponse
 {

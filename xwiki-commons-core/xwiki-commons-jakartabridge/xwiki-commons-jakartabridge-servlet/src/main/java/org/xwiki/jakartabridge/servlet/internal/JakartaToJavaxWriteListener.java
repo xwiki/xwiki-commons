@@ -24,11 +24,14 @@ import java.io.IOException;
 import jakarta.servlet.WriteListener;
 
 import org.xwiki.jakartabridge.internal.AbstractJakartaToJavaxWrapper;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxWriteListener extends AbstractJakartaToJavaxWrapper<javax.servlet.WriteListener>
     implements WriteListener
 {

@@ -42,12 +42,15 @@ import javax.servlet.descriptor.JspConfigDescriptor;
 
 import org.xwiki.jakartabridge.internal.AbstractJavaxToJakartaWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
 // Wrapping the whole ServletContext API between the javax and jakarta namespaces implies a high fan-out.
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 @SuppressWarnings("checkstyle:ClassFanOutComplexity")
 public class JavaxToJakartaServletContext extends AbstractJavaxToJakartaWrapper<jakarta.servlet.ServletContext>
     implements ServletContext

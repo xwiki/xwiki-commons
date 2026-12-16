@@ -22,11 +22,14 @@ package org.xwiki.jakartabridge.servlet.internal;
 import jakarta.servlet.http.Cookie;
 
 import org.xwiki.jakartabridge.JakartaToJavaxWrapper;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxCookie extends Cookie implements JakartaToJavaxWrapper<javax.servlet.http.Cookie>
 {
     private static final long serialVersionUID = 869891252570863118L;

@@ -29,18 +29,23 @@ import jakarta.servlet.FilterRegistration;
 
 import org.xwiki.jakartabridge.internal.AbstractJakartaToJavaxWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <T> the exact type of jakarta.servlet.FilterRegistration
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxFilterRegistration<T extends javax.servlet.FilterRegistration>
     extends AbstractJakartaToJavaxWrapper<T> implements FilterRegistration
 {
     /**
      * @version $Id$
      */
+    // This bridge class converts between javax.servlet and jakarta.servlet types.
+    @SuppressForbidden
     public static class Dynamic extends JakartaToJavaxFilterRegistration<javax.servlet.FilterRegistration.Dynamic>
         implements FilterRegistration.Dynamic
     {

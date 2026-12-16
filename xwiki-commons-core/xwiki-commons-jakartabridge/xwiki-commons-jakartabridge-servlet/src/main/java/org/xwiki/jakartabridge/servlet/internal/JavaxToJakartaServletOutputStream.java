@@ -26,11 +26,14 @@ import javax.servlet.WriteListener;
 
 import org.xwiki.jakartabridge.JavaxToJakartaWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaServletOutputStream extends ServletOutputStream
     implements JavaxToJakartaWrapper<jakarta.servlet.ServletOutputStream>
 {

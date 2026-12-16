@@ -50,6 +50,7 @@ import org.xwiki.cache.config.LRUCacheConfiguration;
 import org.xwiki.component.annotation.Component;
 import org.xwiki.component.manager.ComponentManager;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Defines what an Environment means in a Servlet environment.
@@ -114,6 +115,8 @@ public class ServletEnvironment extends AbstractEnvironment
     /**
      * @see #getServletContext()
      */
+    // Deprecated backward compatible API still exposing javax.servlet.ServletContext.
+    @SuppressForbidden
     private javax.servlet.ServletContext javaxServletContext;
 
     @Inject
@@ -214,6 +217,8 @@ public class ServletEnvironment extends AbstractEnvironment
     /**
      * @param servletContext see {@link #getServletContext()}
      */
+    // Deprecated backward compatible API still exposing javax.servlet.ServletContext.
+    @SuppressForbidden
     public void setServletContext(javax.servlet.ServletContext servletContext)
     {
         this.javaxServletContext = servletContext;
@@ -274,6 +279,8 @@ public class ServletEnvironment extends AbstractEnvironment
      * @return the legacy Javax Servlet Context
      * @deprecated use {@link #getJakartaServletContext()} instead
      */
+    // Deprecated backward compatible API still exposing javax.servlet.ServletContext.
+    @SuppressForbidden
     @Deprecated(since = "17.0.0RC1")
     public javax.servlet.ServletContext getServletContext()
     {

@@ -25,6 +25,7 @@ import javax.mail.internet.InternetAddress;
 import org.bouncycastle.asn1.ASN1IA5String;
 import org.bouncycastle.asn1.x509.GeneralName;
 import org.xwiki.crypto.pkix.internal.extension.BcGeneralName;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Email address general name.
@@ -36,6 +37,8 @@ public class X509Rfc822Name implements X509StringGeneralName, BcGeneralName
 {
     private final String str;
 
+    // The public API exposes javax.mail.internet.InternetAddress and is kept for compatibility.
+    @SuppressForbidden
     private final InternetAddress addr;
 
     /**
@@ -43,6 +46,8 @@ public class X509Rfc822Name implements X509StringGeneralName, BcGeneralName
      *
      * @param address the address compliant with RFC 822.
      */
+    // The public API exposes javax.mail.internet.InternetAddress and is kept for compatibility.
+    @SuppressForbidden
     public X509Rfc822Name(String address)
     {
         String newStr = null;
@@ -64,6 +69,8 @@ public class X509Rfc822Name implements X509StringGeneralName, BcGeneralName
      *
      * @param address the address compliant with RFC 822.
      */
+    // The public API exposes javax.mail.internet.InternetAddress and is kept for compatibility.
+    @SuppressForbidden
     public X509Rfc822Name(InternetAddress address)
     {
         this.addr = address;
@@ -87,6 +94,8 @@ public class X509Rfc822Name implements X509StringGeneralName, BcGeneralName
     /**
      * @return the internet address represented by the general name, or null if the address could not be parsed.
      */
+    // The public API exposes javax.mail.internet.InternetAddress and is kept for compatibility.
+    @SuppressForbidden
     public InternetAddress getAddress()
     {
         return this.addr;

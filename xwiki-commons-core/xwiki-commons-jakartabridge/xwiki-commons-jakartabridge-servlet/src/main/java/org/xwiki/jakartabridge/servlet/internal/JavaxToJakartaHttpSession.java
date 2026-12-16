@@ -28,11 +28,14 @@ import javax.servlet.http.HttpSessionContext;
 
 import org.xwiki.jakartabridge.internal.AbstractJavaxToJakartaWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaHttpSession extends AbstractJavaxToJakartaWrapper<jakarta.servlet.http.HttpSession>
     implements HttpSession
 {

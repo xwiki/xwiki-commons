@@ -22,6 +22,7 @@ package org.xwiki.component.internal;
 import javax.inject.Provider;
 
 import org.xwiki.component.manager.ComponentManager;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Default provider used when the Component Manager needs to inject a {@link Provider} field but no custom Provider has
@@ -32,6 +33,8 @@ import org.xwiki.component.manager.ComponentManager;
  * @version $Id$
  * @since 17.0.0RC1
  */
+// Generic provider for components still injecting javax.inject.Provider.
+@SuppressForbidden
 public class JavaxGenericProvider<T> extends AbstractGenericProvider<T> implements Provider<T>
 {
     /**

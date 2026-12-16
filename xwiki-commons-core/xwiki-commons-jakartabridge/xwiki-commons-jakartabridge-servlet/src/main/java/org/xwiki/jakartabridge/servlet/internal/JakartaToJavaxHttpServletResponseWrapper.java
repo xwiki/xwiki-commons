@@ -31,12 +31,15 @@ import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import org.xwiki.jakartabridge.JakartaToJavaxWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <R> the type of http servlet response
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxHttpServletResponseWrapper<R extends javax.servlet.http.HttpServletResponseWrapper>
     extends HttpServletResponseWrapper implements JakartaToJavaxWrapper<R>
 {

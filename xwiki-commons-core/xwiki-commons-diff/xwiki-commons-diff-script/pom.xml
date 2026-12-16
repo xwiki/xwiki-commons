@@ -56,4 +56,29 @@
       <version>${project.version}</version>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/diff/script/DiffDisplayerScriptService.class</exclude>
+                <exclude>org/xwiki/diff/script/DiffDisplayerScriptService$*.class</exclude>
+                <exclude>org/xwiki/diff/script/DiffHTMLScriptService.class</exclude>
+                <exclude>org/xwiki/diff/script/DiffHTMLScriptService$*.class</exclude>
+                <exclude>org/xwiki/diff/script/DiffScriptService.class</exclude>
+                <exclude>org/xwiki/diff/script/DiffScriptService$*.class</exclude>
+                <exclude>org/xwiki/diff/script/internal/ScriptHTMLDiffConfiguration.class</exclude>
+                <exclude>org/xwiki/diff/script/internal/ScriptHTMLDiffConfiguration$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

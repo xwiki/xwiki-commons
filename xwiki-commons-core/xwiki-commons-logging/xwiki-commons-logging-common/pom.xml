@@ -50,4 +50,25 @@
       <artifactId>commons-io</artifactId>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/logging/internal/tail/AbstractFileLoggerTail.class</exclude>
+                <exclude>org/xwiki/logging/internal/tail/AbstractFileLoggerTail$*.class</exclude>
+                <exclude>org/xwiki/logging/internal/tail/XStreamFileLoggerTail.class</exclude>
+                <exclude>org/xwiki/logging/internal/tail/XStreamFileLoggerTail$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

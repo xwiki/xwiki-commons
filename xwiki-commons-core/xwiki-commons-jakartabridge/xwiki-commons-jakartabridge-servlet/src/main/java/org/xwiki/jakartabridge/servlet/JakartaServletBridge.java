@@ -119,6 +119,7 @@ import org.xwiki.jakartabridge.servlet.internal.JavaxToJakartaServletResponse;
 import org.xwiki.jakartabridge.servlet.internal.JavaxToJakartaServletResponseWrapper;
 import org.xwiki.jakartabridge.servlet.internal.JavaxToJakartaSessionCookieConfig;
 import org.xwiki.jakartabridge.servlet.internal.JavaxToJakartaWriteListener;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
@@ -126,6 +127,8 @@ import org.xwiki.jakartabridge.servlet.internal.JavaxToJakartaWriteListener;
  */
 // This bridge converts every servlet API type between the javax and jakarta namespaces, so referencing all of
 // them (a high fan-out) is inherent to its purpose.
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 @SuppressWarnings("checkstyle:ClassFanOutComplexity")
 public final class JakartaServletBridge
 {

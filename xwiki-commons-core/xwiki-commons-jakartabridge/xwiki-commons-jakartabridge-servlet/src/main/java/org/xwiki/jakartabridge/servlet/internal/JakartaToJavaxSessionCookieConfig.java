@@ -26,11 +26,14 @@ import java.util.TreeMap;
 import jakarta.servlet.SessionCookieConfig;
 
 import org.xwiki.jakartabridge.internal.AbstractJakartaToJavaxWrapper;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxSessionCookieConfig extends AbstractJakartaToJavaxWrapper<javax.servlet.SessionCookieConfig>
     implements SessionCookieConfig
 {
