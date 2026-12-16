@@ -241,6 +241,21 @@ class DefaultVelocityManagerTest
     }
 
     /**
+     * Verify that the methods restricted by the default configuration ({@code introspector.restrict.methods}) cannot
+     * be called.
+     */
+    @Test
+    void evaluateWithRestrictedMethod() throws Exception
+    {
+        assertEvaluate("$bool.getBoolean('java.home')", "#set($bool = true)$bool.getBoolean('java.home')",
+            DEFAULT_TEMPLATE_NAME);
+
+        assertEquals(
+            "Cannot retrieve method getBoolean from object of class java.lang.Boolean due to security restrictions.",
+            logCapture.getMessage(0));
+    }
+
+    /**
      * Verify that the default configuration allows #setting existing variables to null.
      */
     @Test
@@ -305,6 +320,63 @@ class DefaultVelocityManagerTest
         when(this.loggerConfiguration.isDeprecatedLogEnabled()).thenReturn(false);
 
         assertEvaluate("value", "#set($foo-bar = 'value')$foo-bar", DEFAULT_TEMPLATE_NAME);
+    }
+
+    /**
+     * Verify that the deprecated syntax found in scripts is reported, but not the deprecated behaviors XWiki keeps
+     * enabled on purpose in its default configuration.
+     */
+    @Test
+    void evaluateWithDeprecatedSyntax() throws Exception
+    {
+        assertEvaluate("a\\", "#set($foo = \"a\\\")$foo", DEFAULT_TEMPLATE_NAME);
+
+        assertEquals("a backslash right before the closing quote of a double-quoted string is deprecated; use a"
+            + " single-quoted string instead ('a\\') - mytemplate [line 1, column 13]", logCapture.getMessage(0));
+    }
+
+    @Test
+    void evaluateWithDeprecatedSyntaxAndDeprecatedLogDisabled() throws Exception
+    {
+        when(this.loggerConfiguration.isDeprecatedLogEnabled()).thenReturn(false);
+
+        assertEvaluate("a\\", "#set($foo = \"a\\\")$foo", DEFAULT_TEMPLATE_NAME);
+    }
+
+    @Test
+    void evaluateWithDeprecationWarningsDisabled() throws Exception
+    {
+        Properties properties = new Properties();
+        properties.setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, "false");
+        when(this.configurationSource.getProperty("velocity.properties", Properties.class)).thenReturn(properties);
+
+        assertEvaluate("a\\", "#set($foo = \"a\\\")$foo", DEFAULT_TEMPLATE_NAME);
+    }
+
+    @Test
+    void evaluateWithDeprecationWarningsEnabled() throws Exception
+    {
+        Properties properties = new Properties();
+        properties.setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, "true");
+        when(this.configurationSource.getProperty("velocity.properties", Properties.class)).thenReturn(properties);
+
+        assertEvaluate("a", "#set($foo = 'a')$foo", DEFAULT_TEMPLATE_NAME);
+
+        assertEquals("deprecation warnings are on; set runtime.deprecation.warn to false to silence them",
+            logCapture.getMessage(0));
+        assertTrue(
+            logCapture.getMessage(1).startsWith("the 'parser.allow_hyphen_in_identifiers' option is deprecated"));
+        assertTrue(logCapture.getMessage(2).startsWith("runtime.strict_math is false"));
+    }
+
+    @Test
+    void evaluateWithNestedEvaluations() throws Exception
+    {
+        Context context = this.contextFactory.createContext();
+        context.put("nested", new NestedEvaluation(getEngine(), context));
+
+        // Each nested evaluation adds a template to the stack used by Velocity to compute the #evaluate depth
+        assertEquals("b", new NestedEvaluation(getEngine(), context).evaluate(20));
     }
 
     @Test
@@ -659,5 +731,36 @@ class DefaultVelocityManagerTest
 
         assertEvaluate("org.xwiki.velocity.internal.DefaultVelocityManagerTest$SubTestClass SubTestClass",
             "$var.class.getName() $var.overwrittenDeprecatedStaticMethod()", context);
+    }
+
+    /**
+     * Evaluates Velocity content with a given number of nested evaluations sharing the same Velocity context (as
+     * XWiki does when a template includes another template, a wiki page includes another wiki page, etc.).
+     */
+    public static class NestedEvaluation
+    {
+        private final VelocityEngine engine;
+
+        private final Context context;
+
+        NestedEvaluation(VelocityEngine engine, Context context)
+        {
+            this.engine = engine;
+            this.context = context;
+        }
+
+        /**
+         * @param depth the number of nested evaluations
+         * @return the result of the evaluation
+         * @throws XWikiVelocityException when failing to evaluate the content
+         */
+        public String evaluate(int depth) throws XWikiVelocityException
+        {
+            StringWriter writer = new StringWriter();
+            String content = depth > 0 ? "$nested.evaluate(" + (depth - 1) + ")"
+                : "#set($x = 'a')#evaluate('#set($x = ''b'')')$x";
+            this.engine.evaluate(this.context, writer, "level" + depth, content);
+            return writer.toString();
+        }
     }
 }

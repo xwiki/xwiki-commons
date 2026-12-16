@@ -65,6 +65,8 @@ public class DefaultVelocityConfiguration implements Initializable, VelocityConf
      */
     private static final String PREFIX = "velocity.";
 
+    private static final String MAX_DEPTH = "100";
+
     /**
      * Used to find out if deprecated log is enabled by default.
      */
@@ -112,7 +114,11 @@ public class DefaultVelocityConfiguration implements Initializable, VelocityConf
         this.toolsInitializers.forEach(l -> l.initialize(this.defaultTools));
 
         // Default Velocity properties
-        this.defaultProperties.setProperty(RuntimeConstants.VM_MAX_DEPTH, "100");
+        this.defaultProperties.setProperty(RuntimeConstants.VM_MAX_DEPTH, MAX_DEPTH);
+        // The #parse and #evaluate depth is computed from the stack of the templates currently executed with the
+        // Velocity context, which includes the nested XWiki Velocity executions (templates including templates,
+        // wiki pages including wiki pages, etc.) since they share the same context, so the default (10) is way too low
+        this.defaultProperties.setProperty(RuntimeConstants.PARSE_DIRECTIVE_MAXDEPTH, MAX_DEPTH);
         this.defaultProperties.setProperty(RuntimeConstants.RESOURCE_MANAGER_LOGWHENFOUND, Boolean.FALSE.toString());
         this.defaultProperties.setProperty(RuntimeConstants.VM_PERM_INLINE_LOCAL, Boolean.TRUE.toString());
         // Allow to override global macros and to use properly skin macros.

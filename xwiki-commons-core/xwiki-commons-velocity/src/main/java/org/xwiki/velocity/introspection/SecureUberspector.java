@@ -45,7 +45,12 @@ public class SecureUberspector extends UberspectImpl implements RuntimeServicesA
         String[] badClasses =
             this.rsvc.getConfiguration().getStringArray(RuntimeConstants.INTROSPECTOR_RESTRICT_CLASSES);
 
-        this.introspector = new SecureIntrospector(badClasses, badPackages, this.log);
+        String[] badMethods =
+            this.rsvc.getConfiguration().getStringArray(RuntimeConstants.INTROSPECTOR_RESTRICT_METHODS);
+
+        // Don't pass the Velocity conversion handler: arguments conversion is handled by MethodArgumentsUberspector,
+        // based on XWiki converters, and Velocity's own conversions would change which method gets called
+        this.introspector = new SecureIntrospector(badClasses, badPackages, badMethods, this.log);
     }
 
     /**

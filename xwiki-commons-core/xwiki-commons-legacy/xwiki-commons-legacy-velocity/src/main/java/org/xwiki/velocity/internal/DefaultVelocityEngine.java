@@ -35,6 +35,7 @@ import org.xwiki.component.annotation.Component;
 import org.xwiki.component.annotation.InstantiationStrategy;
 import org.xwiki.component.descriptor.ComponentInstantiationStrategy;
 import org.xwiki.component.manager.ComponentManager;
+import org.xwiki.logging.LoggerConfiguration;
 import org.xwiki.velocity.VelocityConfiguration;
 import org.xwiki.velocity.VelocityEngine;
 import org.xwiki.velocity.VelocityTemplate;
@@ -70,6 +71,9 @@ public class DefaultVelocityEngine implements VelocityEngine
     @Inject
     private InternalVelocityEngine xwikiVelocityEngine;
 
+    @Inject
+    private LoggerConfiguration loggerConfiguration;
+
     /**
      * The logger to use for logging.
      */
@@ -86,7 +90,20 @@ public class DefaultVelocityEngine implements VelocityEngine
         runtime.setApplicationAttribute(ComponentManager.class.getName(), this.componentManager);
 
         // Set up properties
-        initializeProperties(runtime, this.velocityConfiguration.getProperties(), overridingProperties);
+        Properties configurationProperties = this.velocityConfiguration.getProperties();
+        initializeProperties(runtime, configurationProperties, overridingProperties);
+
+        // Velocity logs at init a deprecation warning for each deprecated behavior enabled in the configuration, but
+        // XWiki keeps some of them on purpose for retro compatibility (hyphens in identifiers, lenient math) and
+        // there is nothing a script author could do about those warnings. So, unless explicitly configured, we
+        // disable the deprecation warnings during init and enable them right after (if the logging of deprecated
+        // usages is enabled), to still report the deprecated syntax found in the scripts.
+        boolean deprecationWarnConfigured =
+            containsKey(configurationProperties, RuntimeConstants.RUNTIME_DEPRECATION_WARN)
+                || containsKey(overridingProperties, RuntimeConstants.RUNTIME_DEPRECATION_WARN);
+        if (!deprecationWarnConfigured) {
+            runtime.setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, Boolean.FALSE.toString());
+        }
 
         // Set up directives
         runtime.loadDirective(TryCatchDirective.class.getName());
@@ -97,7 +114,17 @@ public class DefaultVelocityEngine implements VelocityEngine
             throw new XWikiVelocityException("Cannot start the Velocity engine", e);
         }
 
+        if (!deprecationWarnConfigured && this.loggerConfiguration.isDeprecatedLogEnabled()) {
+            // Modify the live configuration since RuntimeInstance#setProperty has no effect after init
+            runtime.getConfiguration().setProperty(RuntimeConstants.RUNTIME_DEPRECATION_WARN, Boolean.TRUE.toString());
+        }
+
         this.xwikiVelocityEngine.initialize(runtime);
+    }
+
+    private static boolean containsKey(Properties properties, String key)
+    {
+        return properties != null && properties.containsKey(key);
     }
 
     /**
