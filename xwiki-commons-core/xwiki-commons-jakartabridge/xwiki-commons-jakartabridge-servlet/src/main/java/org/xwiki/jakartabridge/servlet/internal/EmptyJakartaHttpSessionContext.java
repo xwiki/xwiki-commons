@@ -25,10 +25,14 @@ import java.util.Enumeration;
 import javax.servlet.http.HttpSession;
 import javax.servlet.http.HttpSessionContext;
 
+import org.xwiki.stability.SuppressForbidden;
+
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class EmptyJakartaHttpSessionContext implements HttpSessionContext
 {
     /**

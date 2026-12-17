@@ -33,12 +33,15 @@ import javax.servlet.http.HttpUpgradeHandler;
 import javax.servlet.http.Part;
 
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <R> the type of http servlet request
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaHttpServletRequest<R extends jakarta.servlet.http.HttpServletRequest>
     extends JavaxToJakartaServletRequest<R> implements HttpServletRequest
 {

@@ -65,5 +65,30 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/cache/internal/DefaultCacheControl.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheControl$*.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheFactory.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheFactory$*.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheManager.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheManager$*.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheManagerConfiguration.class</exclude>
+                <exclude>org/xwiki/cache/internal/DefaultCacheManagerConfiguration$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
 

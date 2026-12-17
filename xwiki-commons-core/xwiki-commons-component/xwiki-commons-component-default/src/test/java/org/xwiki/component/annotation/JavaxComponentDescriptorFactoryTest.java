@@ -34,6 +34,7 @@ import org.xwiki.component.descriptor.ComponentDependency;
 import org.xwiki.component.descriptor.ComponentDescriptor;
 import org.xwiki.component.descriptor.ComponentInstantiationStrategy;
 import org.xwiki.component.util.DefaultParameterizedType;
+import org.xwiki.stability.SuppressForbidden;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -44,6 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * @version $Id$
  * @since 1.8.1
  */
+// Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+@SuppressForbidden
 class JavaxComponentDescriptorFactoryTest
 {
     @ComponentRole
@@ -56,12 +59,16 @@ class JavaxComponentDescriptorFactoryTest
     {
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class FieldroleImpl implements NonGenericFieldRole<String>
     {
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(value = "special", staticRegistration = false)
     @Singleton
     public class SpecialFieldRoleImpl implements NonGenericFieldRole<String>
@@ -78,6 +85,8 @@ class JavaxComponentDescriptorFactoryTest
     {
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class RoleImpl implements ExtendedRole
@@ -108,6 +117,8 @@ class JavaxComponentDescriptorFactoryTest
         private Map<String, NonGenericFieldRole<String>> mapRoles;
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class SuperRoleImpl extends RoleImpl
@@ -120,18 +131,24 @@ class JavaxComponentDescriptorFactoryTest
     /**
      * Test that we can have a component implementing several roles.
      */
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(hints = { "hint1", "hint2" }, staticRegistration = false)
     @Singleton
     public class MultipleRolesImpl implements NonGenericRole
     {
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     public class SingletonImpl implements NonGenericRole
     {
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Named("special")
     @Singleton
@@ -139,6 +156,8 @@ class JavaxComponentDescriptorFactoryTest
     {
     }
 
+    // Tests the support of the javax.inject and javax.annotation annotations kept for legacy components.
+    @SuppressForbidden
     @Component(staticRegistration = false)
     @Singleton
     @Priority(42)

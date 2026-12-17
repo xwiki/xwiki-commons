@@ -45,6 +45,7 @@ import jakarta.servlet.http.Part;
 
 import org.xwiki.jakartabridge.JakartaToJavaxWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <R> the type of http servlet request
@@ -52,6 +53,8 @@ import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
  * @since 17.0.0RC1
  */
 // Wrapping the whole HttpServletRequest API between the javax and jakarta namespaces implies a high fan-out.
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 @SuppressWarnings("checkstyle:ClassFanOutComplexity")
 public class JakartaToJavaxHttpServletRequestWrapper<R extends javax.servlet.http.HttpServletRequestWrapper>
     extends HttpServletRequestWrapper implements JakartaToJavaxWrapper<R>

@@ -42,4 +42,45 @@
       <version>${project.version}</version>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/crypto/signer/internal/factory/AbstractBcPssSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/AbstractBcPssSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/AbstractSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/AbstractSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcDSAwithSHA1SignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcDSAwithSHA1SignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcDSAwithSHA1SignerFactoryTest.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcDSAwithSHA1SignerFactoryTest$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcMD5withRsaSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcMD5withRsaSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcRsaSsaPssSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcRsaSsaPssSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA1withRsaSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA1withRsaSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA224withRsaSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA224withRsaSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA256withRsaSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA256withRsaSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA384withRsaSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA384withRsaSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA512withRsaSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/BcSHA512withRsaSignerFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/DefaultSignerFactory.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/factory/DefaultSignerFactory$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

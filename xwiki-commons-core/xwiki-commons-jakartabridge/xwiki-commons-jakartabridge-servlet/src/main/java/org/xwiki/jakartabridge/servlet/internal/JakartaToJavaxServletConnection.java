@@ -21,6 +21,8 @@ package org.xwiki.jakartabridge.servlet.internal;
 
 import jakarta.servlet.ServletConnection;
 
+import org.xwiki.stability.SuppressForbidden;
+
 /**
  * A {@link ServletConnection} built from a javax {@link javax.servlet.ServletRequest}. Servlet 3.1 does not expose any
  * information about the network connection so each request is considered to have its own connection.
@@ -28,6 +30,8 @@ import jakarta.servlet.ServletConnection;
  * @version $Id$
  * @since 19.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JakartaToJavaxServletConnection implements ServletConnection
 {
     private final javax.servlet.ServletRequest javax;

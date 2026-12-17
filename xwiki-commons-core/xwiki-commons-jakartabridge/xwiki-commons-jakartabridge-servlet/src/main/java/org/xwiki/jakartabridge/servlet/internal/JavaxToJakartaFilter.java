@@ -30,11 +30,14 @@ import javax.servlet.ServletResponse;
 
 import org.xwiki.jakartabridge.internal.AbstractJavaxToJakartaWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaFilter extends AbstractJavaxToJakartaWrapper<jakarta.servlet.Filter> implements Filter
 {
     /**

@@ -26,11 +26,14 @@ import java.util.Collection;
 import javax.servlet.http.Part;
 
 import org.xwiki.jakartabridge.internal.AbstractJavaxToJakartaWrapper;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaPart extends AbstractJavaxToJakartaWrapper<jakarta.servlet.http.Part> implements Part
 {
     /**

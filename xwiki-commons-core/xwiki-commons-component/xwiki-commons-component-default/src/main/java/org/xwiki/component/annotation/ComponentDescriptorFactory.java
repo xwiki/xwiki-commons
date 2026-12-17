@@ -35,6 +35,7 @@ import org.xwiki.component.descriptor.ComponentDescriptor;
 import org.xwiki.component.descriptor.ComponentInstantiationStrategy;
 import org.xwiki.component.descriptor.DefaultComponentDependency;
 import org.xwiki.component.descriptor.DefaultComponentDescriptor;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Constructs a Component Descriptor out of a class definition that contains Annotations.
@@ -95,6 +96,8 @@ public class ComponentDescriptorFactory
      * @return the component descriptors with resolved component dependencies
      * @since 15.4RC1
      */
+    // Legacy components keep javax.inject.Named and javax.annotation.Priority, so both namespaces are read.
+    @SuppressForbidden
     public <T> List<ComponentDescriptor<T>> createComponentDescriptors(Class<? extends T> componentClass,
         Type componentRoleType, int roleHintPriority)
     {
@@ -190,6 +193,8 @@ public class ComponentDescriptorFactory
      * @param componentClass the component class from which to extract the component instantiation strategy
      * @return the component instantiation strategy to use
      */
+    // Legacy components keep javax.inject.Singleton, so both namespaces are read.
+    @SuppressForbidden
     private ComponentInstantiationStrategy createComponentInstantiationStrategy(Class<?> componentClass)
     {
         ComponentInstantiationStrategy strategy;

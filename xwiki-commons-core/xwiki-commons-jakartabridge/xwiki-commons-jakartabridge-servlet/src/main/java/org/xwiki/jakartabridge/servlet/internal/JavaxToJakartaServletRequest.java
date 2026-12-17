@@ -36,12 +36,15 @@ import javax.servlet.ServletResponse;
 
 import org.xwiki.jakartabridge.internal.AbstractJavaxToJakartaWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @param <R> the type of servlet request
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
 public class JavaxToJakartaServletRequest<R extends jakarta.servlet.ServletRequest>
     extends AbstractJavaxToJakartaWrapper<R> implements ServletRequest
 {

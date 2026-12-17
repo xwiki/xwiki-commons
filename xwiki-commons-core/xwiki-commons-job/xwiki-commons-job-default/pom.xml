@@ -73,4 +73,57 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/job/internal/AbstractJobStatusFolderResolver.class</exclude>
+                <exclude>org/xwiki/job/internal/AbstractJobStatusFolderResolver$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultGoupedJobInitializer.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultGoupedJobInitializer$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultGroupedJobInitializerManager.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultGroupedJobInitializerManager$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultGroupedJobInitializerManagerTest.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultGroupedJobInitializerManagerTest$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobContext.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobContext$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobExecutor.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobExecutor$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobManagerConfiguration.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobManagerConfiguration$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobProgressManager.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobProgressManager$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobStatusStorage.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobStatusStorage$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobStatusStore.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobStatusStore$*.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobStatusStoreTest.class</exclude>
+                <exclude>org/xwiki/job/internal/DefaultJobStatusStoreTest$*.class</exclude>
+                <exclude>org/xwiki/job/internal/GroupedJobInitializerComponentListener.class</exclude>
+                <exclude>org/xwiki/job/internal/GroupedJobInitializerComponentListener$*.class</exclude>
+                <exclude>org/xwiki/job/internal/JobGroupPathLockTree.class</exclude>
+                <exclude>org/xwiki/job/internal/JobGroupPathLockTree$*.class</exclude>
+                <exclude>org/xwiki/job/internal/JobStatusSerializer.class</exclude>
+                <exclude>org/xwiki/job/internal/JobStatusSerializer$*.class</exclude>
+                <exclude>org/xwiki/job/internal/script/safe/JobStatusScriptSafeProvider.class</exclude>
+                <exclude>org/xwiki/job/internal/script/safe/JobStatusScriptSafeProvider$*.class</exclude>
+                <exclude>org/xwiki/job/internal/xstream/SerializableXStreamChecker.class</exclude>
+                <exclude>org/xwiki/job/internal/xstream/SerializableXStreamChecker$*.class</exclude>
+                <exclude>org/xwiki/job/test/SerializableStandaloneComponent.class</exclude>
+                <exclude>org/xwiki/job/test/SerializableStandaloneComponent$*.class</exclude>
+                <exclude>org/xwiki/job/test/StandaloneComponent.class</exclude>
+                <exclude>org/xwiki/job/test/StandaloneComponent$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

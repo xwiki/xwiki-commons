@@ -54,6 +54,47 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
       </plugin>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/crypto/password/internal/DefaultPrivateKeyPasswordBasedEncryptor.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/DefaultPrivateKeyPasswordBasedEncryptor$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/AbstractBcKDFFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/AbstractBcKDFFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/BcPKCS5S2KeyDerivationFunctionFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/BcPKCS5S2KeyDerivationFunctionFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/BcScryptKeyDerivationFunctionFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/BcScryptKeyDerivationFunctionFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/DefaultKeyDerivationFunctionFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/kdf/factory/DefaultKeyDerivationFunctionFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/AbstractBcPBCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/AbstractBcPBCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2AesCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2AesCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2BlowfishCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2BlowfishCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2CipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2CipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2DesCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2DesCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2DesEdeCipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2DesEdeCipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2Rc2CipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2Rc2CipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2Rc5b128CipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2Rc5b128CipherFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2Rc5b64CipherFactory.class</exclude>
+                <exclude>org/xwiki/crypto/password/internal/pbe/factory/BcPBES2Rc5b64CipherFactory$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

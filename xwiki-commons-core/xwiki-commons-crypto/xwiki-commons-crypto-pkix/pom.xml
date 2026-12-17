@@ -60,4 +60,35 @@
       <scope>provided</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/crypto/pkix/internal/BcStoreX509CertificateProvider.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcStoreX509CertificateProvider$*.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcX509CertificateChainBuilder.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcX509CertificateChainBuilder$*.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcX509CertificateFactory.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcX509CertificateFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcX509CertificateGeneratorFactory.class</exclude>
+                <exclude>org/xwiki/crypto/pkix/internal/BcX509CertificateGeneratorFactory$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/DefaultBcContentVerifierProviderBuilder.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/DefaultBcContentVerifierProviderBuilder$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/cms/DefaultCMSSignedDataGenerator.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/cms/DefaultCMSSignedDataGenerator$*.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/cms/DefaultCMSSignedDataVerifier.class</exclude>
+                <exclude>org/xwiki/crypto/signer/internal/cms/DefaultCMSSignedDataVerifier$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

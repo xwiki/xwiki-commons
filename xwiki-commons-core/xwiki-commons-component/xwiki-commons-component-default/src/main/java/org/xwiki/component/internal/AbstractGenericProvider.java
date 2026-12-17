@@ -30,6 +30,7 @@ import org.xwiki.component.annotation.Role;
 import org.xwiki.component.manager.ComponentLookupException;
 import org.xwiki.component.manager.ComponentManager;
 import org.xwiki.component.util.ReflectionUtils;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Default provider used when the Component Manager needs to inject a {@link Provider} field but no custom Provider has
@@ -72,6 +73,8 @@ public abstract class AbstractGenericProvider<T>
      *             to the caller of {@code get()}. Callers should not try to handle such exceptions as the behavior may
      *             vary across injector implementations and even different configurations of the same injector.
      */
+    // Legacy components may still inject javax.inject.Provider, so the javax Provider must be handled.
+    @SuppressForbidden
     @SuppressWarnings("unchecked")
     public T get()
     {

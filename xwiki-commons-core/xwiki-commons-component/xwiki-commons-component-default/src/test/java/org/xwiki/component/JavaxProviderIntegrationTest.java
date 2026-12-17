@@ -37,6 +37,7 @@ import org.xwiki.component.manager.ComponentLookupException;
 import org.xwiki.component.manager.ComponentRepositoryException;
 import org.xwiki.component.phase.Initializable;
 import org.xwiki.component.phase.InitializationException;
+import org.xwiki.stability.SuppressForbidden;
 import org.xwiki.test.LogLevel;
 import org.xwiki.test.junit5.LogCaptureExtension;
 
@@ -49,6 +50,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * @version $Id$
  */
 //This class needs to remain public because some interfaces are reused in other tests
+// Tests the support of components still injecting javax.inject.Provider.
+@SuppressForbidden
 class JavaxProviderIntegrationTest
 {
     @RegisterExtension
@@ -59,6 +62,8 @@ class JavaxProviderIntegrationTest
     {
     }
 
+    // Tests the support of components still injecting javax.inject.Provider.
+    @SuppressForbidden
     @Component
     @Singleton
     public static class TestComponentWithProviders implements TestComponentRole
@@ -80,6 +85,8 @@ class JavaxProviderIntegrationTest
         public Provider<Map<String, TestRole>> providerMap;
     }
 
+    // Tests the support of components still injecting javax.inject.Provider.
+    @SuppressForbidden
     public static class TestProvider1 implements Provider<String>
     {
         @Override
@@ -89,6 +96,8 @@ class JavaxProviderIntegrationTest
         }
     }
 
+    // Tests the support of components still injecting javax.inject.Provider.
+    @SuppressForbidden
     @Named("another")
     public static class TestProvider12 implements Provider<String>
     {
@@ -99,6 +108,8 @@ class JavaxProviderIntegrationTest
         }
     }
 
+    // Tests the support of components still injecting javax.inject.Provider.
+    @SuppressForbidden
     public static class TestProvider2 implements Provider<Integer>
     {
         @Override
@@ -108,6 +119,8 @@ class JavaxProviderIntegrationTest
         }
     }
 
+    // Tests the support of components still injecting javax.inject.Provider.
+    @SuppressForbidden
     @Component
     @Named("exception")
     @Singleton
@@ -118,6 +131,8 @@ class JavaxProviderIntegrationTest
         public Provider<String> providerWithExceptionInInitialize;
     }
 
+    // Tests the support of components still injecting javax.inject.Provider.
+    @SuppressForbidden
     @Named("exception")
     public static class TestProviderWithExceptionInInitialize implements Provider<String>, Initializable
     {

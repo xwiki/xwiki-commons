@@ -145,6 +145,65 @@
           </excludes>
         </configuration>
       </plugin>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/xml/html/script/HTMLScriptService.class</exclude>
+                <exclude>org/xwiki/xml/html/script/HTMLScriptService$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/LocalEntityResolverComponent.class</exclude>
+                <exclude>org/xwiki/xml/internal/LocalEntityResolverComponent$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/XMLReaderFactoryComponent.class</exclude>
+                <exclude>org/xwiki/xml/internal/XMLReaderFactoryComponent$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/DefaultHTMLCleaner.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/DefaultHTMLCleaner$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/DefaultHTMLElementSanitizer.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/DefaultHTMLElementSanitizer$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/DefaultHTMLElementSanitizerTest.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/DefaultHTMLElementSanitizerTest$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/HTMLDefinitions.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/HTMLDefinitions$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/HTMLElementSanitizerConfiguration.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/HTMLElementSanitizerConfiguration$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/HTMLElementSanitizerConfigurationTest.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/HTMLElementSanitizerConfigurationTest$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/InsecureHTMLElementSanitizer.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/InsecureHTMLElementSanitizer$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/MathMLDefinitions.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/MathMLDefinitions$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/SVGDefinitions.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/SVGDefinitions$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/SecureHTMLElementSanitizer.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/SecureHTMLElementSanitizer$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/XWikiHTML5TagProvider.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/XWikiHTML5TagProvider$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/AttributeFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/AttributeFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/BodyFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/BodyFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/FontFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/FontFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/LinkFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/LinkFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/ListFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/ListFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/ListItemFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/ListItemFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/SanitizerDetectorFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/SanitizerDetectorFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/SanitizerFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/SanitizerFilter$*.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/UniqueIdFilter.class</exclude>
+                <exclude>org/xwiki/xml/internal/html/filter/UniqueIdFilter$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

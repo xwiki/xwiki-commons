@@ -59,4 +59,37 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/script/internal/DefaultScriptContextManager.class</exclude>
+                <exclude>org/xwiki/script/internal/DefaultScriptContextManager$*.class</exclude>
+                <exclude>org/xwiki/script/internal/DefaultScriptContextManagerTest.class</exclude>
+                <exclude>org/xwiki/script/internal/DefaultScriptContextManagerTest$*.class</exclude>
+                <exclude>org/xwiki/script/internal/ScriptExecutionContextInitializer.class</exclude>
+                <exclude>org/xwiki/script/internal/ScriptExecutionContextInitializer$*.class</exclude>
+                <exclude>org/xwiki/script/internal/safe/CollectionScriptSafeProvider.class</exclude>
+                <exclude>org/xwiki/script/internal/safe/CollectionScriptSafeProvider$*.class</exclude>
+                <exclude>org/xwiki/script/internal/safe/DefaultScriptSafeProvider.class</exclude>
+                <exclude>org/xwiki/script/internal/safe/DefaultScriptSafeProvider$*.class</exclude>
+                <exclude>org/xwiki/script/internal/safe/MapScriptSafeProvider.class</exclude>
+                <exclude>org/xwiki/script/internal/safe/MapScriptSafeProvider$*.class</exclude>
+                <exclude>org/xwiki/script/internal/service/DefaultScriptServiceManager.class</exclude>
+                <exclude>org/xwiki/script/internal/service/DefaultScriptServiceManager$*.class</exclude>
+                <exclude>org/xwiki/script/internal/service/ServicesScriptContextInitializer.class</exclude>
+                <exclude>org/xwiki/script/internal/service/ServicesScriptContextInitializer$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

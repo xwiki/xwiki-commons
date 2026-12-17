@@ -65,4 +65,29 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/observation/internal/DefaultObservationContext.class</exclude>
+                <exclude>org/xwiki/observation/internal/DefaultObservationContext$*.class</exclude>
+                <exclude>org/xwiki/observation/internal/DefaultObservationManager.class</exclude>
+                <exclude>org/xwiki/observation/internal/DefaultObservationManager$*.class</exclude>
+                <exclude>org/xwiki/observation/internal/ObservationContextListener.class</exclude>
+                <exclude>org/xwiki/observation/internal/ObservationContextListener$*.class</exclude>
+                <exclude>org/xwiki/observation/internal/test/TestEventListener.class</exclude>
+                <exclude>org/xwiki/observation/internal/test/TestEventListener$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

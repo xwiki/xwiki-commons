@@ -41,11 +41,15 @@ import jakarta.servlet.descriptor.JspConfigDescriptor;
 
 import org.xwiki.jakartabridge.internal.AbstractJakartaToJavaxWrapper;
 import org.xwiki.jakartabridge.servlet.JakartaServletBridge;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * @version $Id$
  * @since 17.0.0RC1
  */
+// This bridge class converts between javax.servlet and jakarta.servlet types.
+@SuppressForbidden
+@SuppressWarnings("checkstyle:ClassFanOutComplexity")
 public class JakartaToJavaxServletContext extends AbstractJakartaToJavaxWrapper<javax.servlet.ServletContext>
     implements ServletContext
 {

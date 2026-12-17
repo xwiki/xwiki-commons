@@ -88,6 +88,47 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
       </plugin>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/filter/AbstractBeanFilterStreamFactory.class</exclude>
+                <exclude>org/xwiki/filter/AbstractBeanFilterStreamFactory$*.class</exclude>
+                <exclude>org/xwiki/filter/input/AbstractBeanInputFilterStream.class</exclude>
+                <exclude>org/xwiki/filter/input/AbstractBeanInputFilterStream$*.class</exclude>
+                <exclude>org/xwiki/filter/input/AbstractBeanInputFilterStreamFactory.class</exclude>
+                <exclude>org/xwiki/filter/input/AbstractBeanInputFilterStreamFactory$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/DefaultFilterDescriptorManager.class</exclude>
+                <exclude>org/xwiki/filter/internal/DefaultFilterDescriptorManager$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/converter/FilterEventParametersConverter.class</exclude>
+                <exclude>org/xwiki/filter/internal/converter/FilterEventParametersConverter$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/input/DefaultInputSourceReferenceParser.class</exclude>
+                <exclude>org/xwiki/filter/internal/input/DefaultInputSourceReferenceParser$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/input/InputSourceConverter.class</exclude>
+                <exclude>org/xwiki/filter/internal/input/InputSourceConverter$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/input/InputSourceConverterTest.class</exclude>
+                <exclude>org/xwiki/filter/internal/input/InputSourceConverterTest$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/job/FilterStreamConverterJob.class</exclude>
+                <exclude>org/xwiki/filter/internal/job/FilterStreamConverterJob$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/output/DefaultOutputTargetReferenceParser.class</exclude>
+                <exclude>org/xwiki/filter/internal/output/DefaultOutputTargetReferenceParser$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/output/OutputTargetConverter.class</exclude>
+                <exclude>org/xwiki/filter/internal/output/OutputTargetConverter$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/output/OutputTargetConverterTest.class</exclude>
+                <exclude>org/xwiki/filter/internal/output/OutputTargetConverterTest$*.class</exclude>
+                <exclude>org/xwiki/filter/internal/type/FilterStreamTypeConverter.class</exclude>
+                <exclude>org/xwiki/filter/internal/type/FilterStreamTypeConverter$*.class</exclude>
+                <exclude>org/xwiki/filter/output/AbstractBeanOutputFilterStreamFactory.class</exclude>
+                <exclude>org/xwiki/filter/output/AbstractBeanOutputFilterStreamFactory$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

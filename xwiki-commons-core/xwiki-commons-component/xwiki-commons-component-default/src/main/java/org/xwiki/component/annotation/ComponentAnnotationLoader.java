@@ -51,6 +51,7 @@ import org.xwiki.component.internal.RoleHint;
 import org.xwiki.component.manager.ComponentManager;
 import org.xwiki.component.util.DefaultParameterizedType;
 import org.xwiki.component.util.ReflectionUtils;
+import org.xwiki.stability.SuppressForbidden;
 
 /**
  * Dynamically loads all components defined using Annotations and declared in META-INF/components.txt files.
@@ -348,6 +349,8 @@ public class ComponentAnnotationLoader
         return types;
     }
 
+    // Legacy components may still inject javax.inject.Provider, so the javax Provider must be handled.
+    @SuppressForbidden
     private void addInterfaceRoleTypes(Set<Type> types, Type interfaceType, Class<?> componentClass, Type[] parameters)
     {
         Class<?> interfaceClass;

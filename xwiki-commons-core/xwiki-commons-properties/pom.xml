@@ -93,4 +93,57 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>de.thetaphi</groupId>
+        <artifactId>forbiddenapis</artifactId>
+        <executions>
+          <execution>
+            <id>forbidden-javax-inject</id>
+            <configuration>
+              <excludes>
+                <exclude>org/xwiki/properties/converter/collection/AbstractCollectionConverter.class</exclude>
+                <exclude>org/xwiki/properties/converter/collection/AbstractCollectionConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/DefaultBeanManager.class</exclude>
+                <exclude>org/xwiki/properties/internal/DefaultBeanManager$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/DefaultConverterManager.class</exclude>
+                <exclude>org/xwiki/properties/internal/DefaultConverterManager$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ArrayListConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ArrayListConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/CollectionConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/CollectionConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ColorConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ColorConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ConvertUtilsConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ConvertUtilsConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/EnumConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/EnumConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/HashSetConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/HashSetConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/InputStreamConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/InputStreamConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/LinkedHashSetConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/LinkedHashSetConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ListConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/ListConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/LocaleConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/LocaleConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/NamespaceConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/NamespaceConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/SetConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/SetConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/TypeConverter.class</exclude>
+                <exclude>org/xwiki/properties/internal/converter/TypeConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/test/DeprecatedTestConverter.class</exclude>
+                <exclude>org/xwiki/properties/test/DeprecatedTestConverter$*.class</exclude>
+                <exclude>org/xwiki/properties/test/GenericTestConverter.class</exclude>
+                <exclude>org/xwiki/properties/test/GenericTestConverter$*.class</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
