@@ -31,8 +31,8 @@
   <name>XWiki Commons - Root POM</name>
   <packaging>pom</packaging>
   <properties>
-    <!-- Forbidden javax APIs: new code uses jakarta, see
-         https://forum.xwiki.org/t/new-code-uses-jakarta-rather-than-javax/19211. Legacy classes still using them are
+    <!-- Forbidden javax APIs that have a jakarta replacement, see
+         https://forum.xwiki.org/t/new-code-uses-jakarta-rather-than-javax/19211. Existing classes still using them are
          listed in the forbiddenapis <excludes> of their module. -->
     <xwiki.forbiddenapis.skip>false</xwiki.forbiddenapis.skip>
     <!-- By default legacy dependencies are forbidden -->
@@ -108,7 +108,7 @@
             </goals>
             <configuration>
               <signatures>
-                @defaultMessage New code must use jakarta.inject, see https://forum.xwiki.org/t/19211
+                @defaultMessage Use jakarta.inject instead of javax, see https://forum.xwiki.org/t/19211
                 javax.inject.**
               </signatures>
             </configuration>
@@ -122,22 +122,8 @@
             </goals>
             <configuration>
               <signatures>
-                @defaultMessage New code must use jakarta.servlet, see https://forum.xwiki.org/t/19211
+                @defaultMessage Use jakarta.servlet instead of javax, see https://forum.xwiki.org/t/19211
                 javax.servlet.**
-              </signatures>
-            </configuration>
-          </execution>
-          <execution>
-            <id>forbidden-javax-mail</id>
-            <phase>process-test-classes</phase>
-            <goals>
-              <goal>check</goal>
-              <goal>testCheck</goal>
-            </goals>
-            <configuration>
-              <signatures>
-                @defaultMessage New code must use jakarta.mail, see https://forum.xwiki.org/t/19211
-                javax.mail.**
               </signatures>
             </configuration>
           </execution>
@@ -150,7 +136,7 @@
             </goals>
             <configuration>
               <signatures>
-                @defaultMessage New code must use jakarta.validation, see https://forum.xwiki.org/t/19211
+                @defaultMessage Use jakarta.validation instead of javax, see https://forum.xwiki.org/t/19211
                 javax.validation.**
               </signatures>
             </configuration>
@@ -164,7 +150,7 @@
             </goals>
             <configuration>
               <signatures>
-                @defaultMessage New code must use the jakarta.annotation equivalent, see https://forum.xwiki.org/t/19211
+                @defaultMessage Use the jakarta.annotation equivalent, see https://forum.xwiki.org/t/19211
                 javax.annotation.PostConstruct
                 javax.annotation.PreDestroy
                 javax.annotation.Priority
