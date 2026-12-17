@@ -77,6 +77,7 @@ import org.codehaus.plexus.util.xml.Xpp3Dom;
  *
  * @version $Id$
  * @since 19.0.0RC1
+ * @since 17.10.17
  */
 @Named("revapiIgnoreVersionCheck")
 public class RevapiIgnoreVersionCheck extends AbstractPomCheck
