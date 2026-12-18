@@ -81,6 +81,13 @@
           "regex": true,
           "ignore": true,
           "code": "java.annotation.(added|removed)",
+          "annotationType": "org\\.xwiki\\.stability\\.SuppressForbidden",
+          "justification": "Not a breakage. Only excludes the element from a build-time check on javax APIs, it has no semantic consequences."
+        },
+        {
+          "regex": true,
+          "ignore": true,
+          "code": "java.annotation.(added|removed)",
           "annotationType": "org\\.aspectj\\.internal\\..*",
           "justification": "Not a breakage. Give more information about a specific property. It has no semantic consequences."
         },
