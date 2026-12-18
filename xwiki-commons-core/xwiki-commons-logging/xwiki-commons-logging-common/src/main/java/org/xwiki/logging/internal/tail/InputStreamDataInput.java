@@ -20,13 +20,12 @@
 package org.xwiki.logging.internal.tail;
 
 import java.io.DataInput;
-import java.io.DataOutput;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.RandomAccessFile;
 
 /**
- * Convert an {@link OutputStream} instead a {@link DataOutput}.
+ * Expose a {@link DataInput} as an {@link InputStream}.
  * 
  * @version $Id$
  * @since 11.9RC1
@@ -53,5 +52,17 @@ public class InputStreamDataInput extends InputStream
     public int read() throws IOException
     {
         return this.input.readByte() & 0xFF;
+    }
+
+    @Override
+    public int read(byte[] b, int off, int len) throws IOException
+    {
+        // DataInput has no method that reads up to len bytes, so InputStream would call read() for every byte, which
+        // means one system call per byte for a file. A RandomAccessFile can read the whole block in one call.
+        if (this.input instanceof RandomAccessFile file) {
+            return file.read(b, off, len);
+        }
+
+        return super.read(b, off, len);
     }
 }
