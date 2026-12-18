@@ -39,6 +39,8 @@ public class SecureIntrospector extends SecureIntrospectorImpl
     private static final String GETNAME = "getname";
     private final Map<Class, Set<String>> whitelistedMethods;
 
+    private final Map<Class, Set<String>> restrictedMethods;
+
     /**
      * @param badClasses forbidden classes
      * @param badPackages forbidden packages
@@ -51,6 +53,18 @@ public class SecureIntrospector extends SecureIntrospectorImpl
         this.whitelistedMethods = new HashMap<>();
         this.prepareWhitelistClass();
         this.prepareWhiteListFile();
+
+        this.restrictedMethods = new HashMap<>();
+        this.prepareRestrictedMethods();
+    }
+
+    private void prepareRestrictedMethods()
+    {
+        // Static methods which are not related to the value of the instance they are called on, and which are allowed
+        // otherwise since all methods of Number and Boolean are allowed by SecureIntrospectorImpl.
+        this.restrictedMethods.put(Integer.class, prepareSet("getinteger"));
+        this.restrictedMethods.put(Long.class, prepareSet("getlong"));
+        this.restrictedMethods.put(Boolean.class, prepareSet("getboolean"));
     }
 
     private void prepareWhitelistClass()
@@ -127,11 +141,28 @@ public class SecureIntrospector extends SecureIntrospectorImpl
         return result;
     }
 
+    private boolean isRestrictedMethod(Class clazz, String methodName)
+    {
+        String lowerCaseMethodName = methodName.toLowerCase();
+        for (Map.Entry<Class, Set<String>> classSetEntry : this.restrictedMethods.entrySet()) {
+            if (classSetEntry.getKey().isAssignableFrom(clazz)
+                && classSetEntry.getValue().contains(lowerCaseMethodName)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public boolean checkObjectExecutePermission(Class clazz, String methodName)
     {
         Boolean result = null;
         if (methodName != null) {
+            if (isRestrictedMethod(clazz, methodName)) {
+                return false;
+            }
+
             for (Map.Entry<Class, Set<String>> classSetEntry : this.whitelistedMethods.entrySet()) {
                 if (classSetEntry.getKey().isAssignableFrom(clazz)) {
                     result = classSetEntry.getValue().contains(methodName.toLowerCase());
