@@ -34,6 +34,7 @@ import org.xwiki.component.annotation.Component;
  * @since 17.10.7
  * @since 18.2.1
  * @since 18.3.0RC1
+ * @since 16.10.21
  */
 @Component
 @Singleton
