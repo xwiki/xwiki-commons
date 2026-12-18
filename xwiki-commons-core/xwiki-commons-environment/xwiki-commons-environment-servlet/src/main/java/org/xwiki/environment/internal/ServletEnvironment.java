@@ -28,7 +28,9 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -87,11 +89,11 @@ public class ServletEnvironment extends AbstractEnvironment
     private static final String LOGGER_INVALID_RESOURCE_PATH =
         "Error getting resource [{}] because of invalid path format. Reason: [{}]";
 
-    private static final String LOGGER_PATH_TRAVERSAL =
-        "The path [{}] is trying to access a resource outside of the specified prefix [{}].";
-
     private static final String LOGGER_PATH_TRAVERSAL_ROOT =
-        "The path [{}] is trying to access a resource outside of the resource root.";
+        "The resource path [{}] is trying to access a resource outside of the resource root.";
+
+    private static final String LOGGER_PATH_TRAVERSAL_PREFIX =
+        "The resource path [{}] is trying to access a resource outside of the specified prefix [{}].";
 
     private static final String SLASH = "/";
 
@@ -112,6 +114,9 @@ public class ServletEnvironment extends AbstractEnvironment
     @Inject
     private CacheControl cacheControl;
 
+    @Inject
+    private ServletEnvironmentConfiguration configuration;
+
     private Cache<ResourceCacheEntry> resourceURLCache;
 
     private boolean servletDecodeURL;
@@ -119,6 +124,8 @@ public class ServletEnvironment extends AbstractEnvironment
     private boolean realPathSupported;
 
     private String rootRealPath;
+
+    private List<String> allowedRealPaths;
 
     static final class ResourceCacheEntry
     {
@@ -211,8 +218,20 @@ public class ServletEnvironment extends AbstractEnvironment
 
         // Check once if the real path is supported by the Servlet context so that we know if we can rely on it later to
         // check for path traversal attempts
-        this.rootRealPath = withTrailingSlash(getServletContext().getRealPath(ROOT_PATH));
-        this.realPathSupported = this.rootRealPath != null;
+        this.rootRealPath = getRealPathWithFolderSupport(ROOT_PATH);
+        if (this.rootRealPath != null) {
+            this.realPathSupported = true;
+
+            this.logger.debug("Root real path: [{}]", rootRealPath);
+
+            this.allowedRealPaths = new ArrayList<>();
+            // Remember the root real path as we are going to use it to check all resources
+            this.allowedRealPaths.add(rootRealPath);
+            // Add allowed real paths from configuration
+            this.allowedRealPaths.addAll(this.configuration.getAllowedRealPaths());
+        } else {
+            this.logger.debug("Real path not supported");
+        }
     }
 
     private String getResourceAsStreamContent(String path)
@@ -337,7 +356,7 @@ public class ServletEnvironment extends AbstractEnvironment
     private String getRealPath(String resourcePath)
     {
         // Check if the resource path is the root path
-        if (ROOT_PATH.equals(resourcePath)) {
+        if (isRootResourcePath(resourcePath)) {
             return this.rootRealPath;
         }
 
@@ -350,11 +369,12 @@ public class ServletEnvironment extends AbstractEnvironment
         // Get the real path from the Servlet context
         String realPath = null;
         try {
-            realPath = getServletContext().getRealPath(normalizePath(resourcePath));
-            if (resourcePath.endsWith(SLASH)) {
-                // Make sure the real path reflect the fact that the resource is a directory
-                realPath = withTrailingSlash(realPath);
-            }
+            String normalizePath = normalizePath(resourcePath);
+
+            this.logger.debug("Trying to get the real path for resource [{}] (normalized from [{}])", normalizePath,
+                resourcePath);
+
+            realPath = getRealPathWithFolderSupport(normalizePath);
         } catch (IllegalArgumentException e) {
             // Some application servers (like Tomcat) already have a protection for paths trying to go out of the root
             // resource and will throw an IllegalArgumentException in that case. In our case we are just interested in
@@ -364,8 +384,8 @@ public class ServletEnvironment extends AbstractEnvironment
         }
 
         // Make sure the resource real path is inside the root real path
-        if (realPath != null && !Strings.CS.startsWith(realPath, this.rootRealPath)) {
-            warnPathTraversalRoot(resourcePath);
+        if (realPath != null && !isRealPathInsideAllowedRoots(realPath)) {
+            warnPathTraversalRootRealPath(resourcePath, realPath);
 
             // Make the real path invalid
             realPath = null;
@@ -377,27 +397,67 @@ public class ServletEnvironment extends AbstractEnvironment
         return realPath;
     }
 
-    private void warnPathTraversal(String normalizedPrefixPath, String normalizedFullPath)
+    private boolean isRealPathInsideAllowedRoots(String realPath)
     {
-        if (normalizedPrefixPath.equals(ROOT_PATH)) {
-            warnPathTraversalRoot(normalizedFullPath);
-        } else {
-            this.logger.warn(LOGGER_PATH_TRAVERSAL, normalizedFullPath, normalizedPrefixPath);
+        for (String allowedRealPath : this.allowedRealPaths) {
+            if (Strings.CS.startsWith(realPath, allowedRealPath)) {
+                return true;
+            }
         }
+
+        return false;
     }
 
-    private void warnPathTraversalRoot(String normalizedFullPath)
+    private String getRealPathWithFolderSupport(String resourcePath)
+    {
+        String realPath = getServletContext().getRealPath(resourcePath);
+
+        this.logger.debug("  -> {}", realPath);
+
+        if (realPath != null) {
+            if (resourcePath.endsWith(SLASH)) {
+                // Make sure the real path reflect the fact that the resource is a directory
+
+                // But it seems that Jetty sometimes happen a / at the end of the real path on Windows, which does not
+                // really make sense...
+                if (Strings.CS.endsWith(resourcePath, SLASH) && File.separatorChar != '/') {
+                    realPath = Strings.CS.removeEnd(realPath, SLASH);
+                    realPath += File.separatorChar;
+                } else {
+                    realPath = Strings.CS.appendIfMissing(realPath, File.separator);
+                }
+            }
+
+            this.logger.debug("    -> {}", realPath);
+        }
+
+        return realPath;
+    }
+
+    private void warnPathTraversalRootPathNorm(String normalizedFullPath)
     {
         this.logger.warn(LOGGER_PATH_TRAVERSAL_ROOT, normalizedFullPath);
     }
 
+    private void warnPathTraversalRootRealPath(String resourcePath, String realPath)
+    {
+        this.logger.warn(
+            LOGGER_PATH_TRAVERSAL_ROOT + " It's expected to be located inside one of the allowed real locations {},"
+                + " but its real location is [{}]."
+                + " If this should actually be an allowed location, you can add it to the property "
+                + "'environment.servlet.allowedRealPaths' in the configuration file 'xwiki.properties'.",
+            resourcePath, this.allowedRealPaths, realPath);
+    }
+
+    private boolean isRootResourcePath(String normalizedPrefixPath)
+    {
+        return ROOT_PATH.equals(normalizedPrefixPath);
+    }
+
     private boolean isValidRealPath(String normalizedPrefixPath, String normalizedFullPath)
     {
-        // Get prefix real path
-        String realPrefixPath = getRealPath(normalizedPrefixPath);
-        if (realPrefixPath == null) {
-            return false;
-        }
+        this.logger.debug("Checking real path for prefix [{}] and full path [{}]", normalizedPrefixPath,
+            normalizedFullPath);
 
         // Get full real path
         String realFullPath = getRealPath(normalizedFullPath);
@@ -405,11 +465,28 @@ public class ServletEnvironment extends AbstractEnvironment
             return false;
         }
 
-        if (!Strings.CS.startsWith(realFullPath, realPrefixPath)) {
-            // Make full real path is not inside the prefix real path
-            warnPathTraversal(normalizedPrefixPath, normalizedFullPath);
+        if (isRootResourcePath(normalizedPrefixPath)) {
+            // Make sure the full real path is inside one of the allowed locations
+            return isRealPathInsideAllowedRoots(realFullPath);
+        } else {
+            // Get prefix real path
+            String realPrefixPath = getRealPath(normalizedPrefixPath);
+            if (realPrefixPath == null) {
+                return false;
+            }
 
-            return false;
+            // Make sure full real path is inside the prefix real path
+            if (!Strings.CS.startsWith(realFullPath, realPrefixPath)) {
+                if (normalizedPrefixPath.equals(ROOT_PATH)) {
+                    warnPathTraversalRootRealPath(normalizedFullPath, realFullPath);
+                } else {
+                    this.logger.warn(LOGGER_PATH_TRAVERSAL_PREFIX
+                        + " It's expected to be inside the prefix real location [{}], but its real location is [{}].",
+                        normalizedFullPath, normalizedPrefixPath, realPrefixPath, realFullPath);
+                }
+
+                return false;
+            }
         }
 
         return true;
@@ -417,6 +494,9 @@ public class ServletEnvironment extends AbstractEnvironment
 
     private boolean isValidPathNormalization(String normalizedPrefixPath, String normalizedFullPath)
     {
+        this.logger.debug("Checking path normalization for prefix [{}] and full path [{}]", normalizedPrefixPath,
+            normalizedFullPath);
+
         // Use a non empty path as root path (instead of "/") as otherwise it's not possible to properly check for
         // path traversal attempts.
         Path rootPath = Paths.get(withTrailingSlash(VIRTUAL_ROOT_PATH)).toAbsolutePath().normalize();
@@ -424,7 +504,7 @@ public class ServletEnvironment extends AbstractEnvironment
         // Make sure the prefix path is valid
         Path prefixPath = Paths.get(VIRTUAL_ROOT_PATH_PREFIX + normalizedPrefixPath).normalize();
         if (!prefixPath.startsWith(rootPath)) {
-            warnPathTraversalRoot(normalizedPrefixPath);
+            warnPathTraversalRootPathNorm(normalizedPrefixPath);
 
             return false;
         }
@@ -432,7 +512,11 @@ public class ServletEnvironment extends AbstractEnvironment
         // Make sure the full path is valid
         Path fullPath = Paths.get(VIRTUAL_ROOT_PATH_PREFIX + normalizedFullPath).normalize();
         if (!fullPath.startsWith(prefixPath)) {
-            warnPathTraversal(normalizedPrefixPath, normalizedFullPath);
+            if (normalizedPrefixPath.equals(ROOT_PATH)) {
+                warnPathTraversalRootPathNorm(normalizedFullPath);
+            } else {
+                this.logger.warn(LOGGER_PATH_TRAVERSAL_PREFIX, normalizedFullPath, normalizedPrefixPath);
+            }
 
             return false;
         }
@@ -506,7 +590,13 @@ public class ServletEnvironment extends AbstractEnvironment
         // Check for path traversal attempts to access resources outside of the specified prefix
         if (isValid(normalizedPrefixPath, normalizedFullPath)) {
             // Get the resource
-            return getServletContext().getResourceAsStream(normalizePath(normalizedFullPath));
+            normalizedFullPath = normalizePath(normalizedFullPath);
+
+            this.logger.debug(
+                "Trying to get the resource as stream for [{}] (normalized from prefix [{}] and resource [{}])",
+                normalizedFullPath, prefixPath, resourcePath);
+
+            return getServletContext().getResourceAsStream(normalizedFullPath);
         }
 
         return null;
@@ -517,7 +607,12 @@ public class ServletEnvironment extends AbstractEnvironment
         URL url;
 
         try {
-            url = getServletContext().getResource(normalizePath(resourcePath));
+            String normalizedResourcePath = normalizePath(resourcePath);
+
+            this.logger.debug("Trying to get the resource URL for [{}] (normalized from [{}])", normalizedResourcePath,
+                resourcePath);
+
+            url = getServletContext().getResource(normalizedResourcePath);
 
             // ensure to normalize the URI, we don't want relative path.
             if (url != null) {
@@ -567,14 +662,14 @@ public class ServletEnvironment extends AbstractEnvironment
             String normalizedFullPath = normalizedPrefixPath + normalizedResourcePath;
 
             if (isValid(normalizedPrefixPath, normalizedFullPath)) {
-                return getRealPPathLastModified(getRealPath(normalizedFullPath));
+                return getRealPathLastModified(getRealPath(normalizedFullPath));
             }
         }
 
         return null;
     }
 
-    private Date getRealPPathLastModified(String realPath)
+    private Date getRealPathLastModified(String realPath)
     {
         if (realPath != null) {
             File resourceFile = new File(realPath);
