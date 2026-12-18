@@ -35,6 +35,7 @@ import org.xwiki.configuration.ConfigurationSource;
  * @version $Id$
  * @since 18.2.1
  * @since 17.10.6
+ * @since 16.10.21
  */
 @Component(roles = ServletEnvironmentConfiguration.class)
 @Singleton
