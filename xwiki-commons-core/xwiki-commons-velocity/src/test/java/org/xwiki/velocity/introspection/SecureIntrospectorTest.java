@@ -77,6 +77,21 @@ class SecureIntrospectorTest
     }
 
     @Test
+    void checkObjectExecutePermissionWithNumberAndBoolean()
+    {
+        SecureIntrospector secureIntrospector = new SecureIntrospector(new String[] {}, new String[] {}, null);
+
+        assertTrue(secureIntrospector.checkObjectExecutePermission(Integer.class, "intValue"));
+        assertTrue(secureIntrospector.checkObjectExecutePermission(Long.class, "toString"));
+        assertTrue(secureIntrospector.checkObjectExecutePermission(Boolean.class, "booleanValue"));
+
+        assertFalse(secureIntrospector.checkObjectExecutePermission(Integer.class, "getInteger"));
+        assertFalse(secureIntrospector.checkObjectExecutePermission(Integer.class, "getinteger"));
+        assertFalse(secureIntrospector.checkObjectExecutePermission(Long.class, "getLong"));
+        assertFalse(secureIntrospector.checkObjectExecutePermission(Boolean.class, "getBoolean"));
+    }
+
+    @Test
     void whiteListMethodAreStoredLowercase()
     {
         SecureIntrospector secureIntrospector = new SecureIntrospector(new String[] {}, new String[] {}, null);
