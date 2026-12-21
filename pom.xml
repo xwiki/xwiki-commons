@@ -1781,7 +1781,7 @@
               <rules>
                 <bannedDependencies>
                   <searchTransitive>true</searchTransitive>
-                  <message>XWiki uses SLF4J for logging. Don't use jcl-over-slf4j, Commons Logging API or Log4J 1.x/2.x.</message>
+                  <message>XWiki uses SLF4J for logging. Don't use jcl-over-slf4j, the old commons-logging-api (Commons Logging 1.1) or Log4J 1.x/2.x.</message>
                   <excludes>
                     <exclude>commons-logging:commons-logging-api</exclude>
                     <!-- Conflicts with Commons Logging (both provide the org.apache.commons.logging package) -->
