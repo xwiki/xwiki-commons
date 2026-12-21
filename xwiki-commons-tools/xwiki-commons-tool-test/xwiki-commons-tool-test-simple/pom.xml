@@ -72,7 +72,7 @@
       <groupId>org.slf4j</groupId>
       <artifactId>log4j-over-slf4j</artifactId>
     </dependency>
-    <!-- Make sure Commons Logging 1.3+ delegates to SLF4J (and not to Log4j API) when Log4j API is in the classpath -->
+    <!-- Make sure the Log4j API delegates to SLF4J -->
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-to-slf4j</artifactId>
