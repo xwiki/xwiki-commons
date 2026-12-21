@@ -83,7 +83,7 @@
       <groupId>org.apache.velocity.tools</groupId>
       <artifactId>velocity-tools-generic</artifactId>
     </dependency>
-    <!-- Needed by velocity-tools, now that we excluded commons-logging that was bringing it. -->
+    <!-- Needed by velocity-tools. -->
     <dependency>
       <groupId>javax.servlet</groupId>
       <artifactId>javax.servlet-api</artifactId>

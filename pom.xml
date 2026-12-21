@@ -751,13 +751,6 @@
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpclient</artifactId>
         <version>4.5.14</version>
-        <!-- We want to choose the SLF4J binding only when XWiki is packaged. -->
-        <exclusions>
-          <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.apache.httpcomponents</groupId>
@@ -784,11 +777,6 @@
         <artifactId>commons-dbcp2</artifactId>
         <version>2.14.0</version>
         <exclusions>
-          <!-- We want to choose the SLF4J binding only when XWiki is packaged. -->
-          <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-          </exclusion>
           <!-- We use javax.transaction:javax.transation-api for JTA 1.3 -->
           <exclusion>
             <groupId>jakarta.transaction</groupId>
@@ -815,25 +803,11 @@
         <groupId>commons-beanutils</groupId>
         <artifactId>commons-beanutils</artifactId>
         <version>1.11.0</version>
-        <!-- We want to choose the SLF4J binding only when XWiki is packaged. -->
-        <exclusions>
-          <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.apache.commons</groupId>
         <artifactId>commons-configuration2</artifactId>
         <version>2.15.1</version>
-        <!-- We want to choose the SLF4J binding only when XWiki is packaged. -->
-        <exclusions>
-          <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.apache.commons</groupId>
@@ -1166,11 +1140,12 @@
         <artifactId>logback-classic</artifactId>
         <version>${logback.version}</version>
       </dependency>
-      <!-- External libraries using Commons Logging will delegate to SLF4J -->
+      <!-- External libraries using Commons Logging will delegate to SLF4J (Commons Logging 1.3+ detects SLF4J and
+           delegates to it) -->
       <dependency>
-        <groupId>org.slf4j</groupId>
-        <artifactId>jcl-over-slf4j</artifactId>
-        <version>${slf4j.version}</version>
+        <groupId>commons-logging</groupId>
+        <artifactId>commons-logging</artifactId>
+        <version>1.4.0</version>
       </dependency>
       <!-- External libraries using Log4J 1.x will delegate to SLF4J -->
       <dependency>
@@ -1367,14 +1342,6 @@
         <groupId>org.apache.maven</groupId>
         <artifactId>maven-resolver-provider</artifactId>
         <version>${maven.version}</version>
-        <!-- Since 3.10.3, Maven uses Commons Logging instead of jcl-over-slf4j.
-             We want to choose the SLF4J binding only when XWiki is packaged. -->
-        <exclusions>
-          <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.apache.maven</groupId>
@@ -1422,6 +1389,13 @@
         <groupId>org.apache.maven.resolver</groupId>
         <artifactId>maven-resolver-transport-http</artifactId>
         <version>${maven.resolver.version}</version>
+        <exclusions>
+          <!-- We use Commons Logging (which delegates to SLF4J) -->
+          <exclusion>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jcl-over-slf4j</artifactId>
+          </exclusion>
+        </exclusions>
       </dependency>
       <dependency>
         <groupId>org.apache.maven.resolver</groupId>
@@ -1543,12 +1517,6 @@
         <groupId>org.apache.velocity.tools</groupId>
         <artifactId>velocity-tools-generic</artifactId>
         <version>3.1</version>
-        <exclusions>
-          <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
       <!-- JSR 305 -->
       <dependency>
@@ -1813,10 +1781,14 @@
               <rules>
                 <bannedDependencies>
                   <searchTransitive>true</searchTransitive>
-                  <message>XWiki uses SLF4J for logging. Don't use Commons Logging or Log4J 1.x/2.x.</message>
+                  <message>XWiki uses SLF4J for logging. Don't use Commons Logging older than 1.3, jcl-over-slf4j or Log4J 1.x/2.x.</message>
                   <excludes>
-                    <exclude>commons-logging:commons-logging</exclude>
+                    <!-- Commons Logging 1.3+ delegates to SLF4J (when Log4J API is redirected to SLF4J), older versions
+                         are a logging system of their own -->
+                    <exclude>commons-logging:commons-logging:(,1.3.0)</exclude>
                     <exclude>commons-logging:commons-logging-api</exclude>
+                    <!-- Conflicts with Commons Logging (both provide the org.apache.commons.logging package) -->
+                    <exclude>org.slf4j:jcl-over-slf4j</exclude>
                     <exclude>log4j:log4j</exclude>
                     <exclude>ch.qos.reload4j:reload4j</exclude>
                     <exlude>org.slf4j:slf4j-reload4j</exlude>
