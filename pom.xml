@@ -323,6 +323,8 @@
 
     <!-- Minimum version of the actual Maven binary required to build -->
     <maven.minimum.version>${maven.build.version}</maven.minimum.version>
+    <!-- The error displayed when the actual Maven binary is older than maven.minimum.version -->
+    <maven.minimum.version.message>You must build with Maven ${maven.minimum.version} minimum!</maven.minimum.version.message>
     <!-- The current Maven and Maven Resolver versions declared in the dependency management
          (so that it can be changed, for the distribution for example) -->
     <maven.version>${maven.build.version}</maven.version>
@@ -1747,6 +1749,7 @@
             <configuration>
               <rules>
                 <requireMavenVersion>
+                  <message>${maven.minimum.version.message}</message>
                   <version>${maven.minimum.version}</version>
                 </requireMavenVersion>
               </rules>
@@ -3370,34 +3373,17 @@
     <profile>
       <!-- Setup deployment to release contrib projects -->
       <id>release-contrib</id>
+      <properties>
+        <!-- With Maven Plugin Tools 3.13.0+, nexus-staging-maven-plugin fails to deploy a Maven plugin with a
+             NullPointerException in Metadata.merge with Maven older than 3.9.7.
+             See https://issues.apache.org/jira/browse/MNG-8121.
+             TODO: remove these properties when nexus-staging-maven-plugin is not used anymore in the XWiki ecosystem.
+        -->
+        <maven.minimum.version>3.9.7</maven.minimum.version>
+        <maven.minimum.version.message>You must release with Maven ${maven.minimum.version} minimum (see https://issues.apache.org/jira/browse/MNG-8121)!</maven.minimum.version.message>
+      </properties>
       <build>
         <plugins>
-          <!-- Make sure the deployment won't fail because of a Maven bug -->
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-enforcer-plugin</artifactId>
-            <executions>
-              <execution>
-                <id>enforce-maven-release-contrib</id>
-                <goals>
-                  <goal>enforce</goal>
-                </goals>
-                <configuration>
-                  <rules>
-                    <requireMavenVersion>
-                      <!-- With Maven Plugin Tools 3.13.0+, nexus-staging-maven-plugin fails to deploy a Maven plugin
-                           with a NullPointerException in Metadata.merge with Maven older than 3.9.7.
-                           See https://issues.apache.org/jira/browse/MNG-8121.
-                           TODO: remove this rule when nexus-staging-maven-plugin is not used anymore in the XWiki
-                           ecosystem. -->
-                      <message>You must release with Maven 3.9.7 minimum (see MNG-8121)!</message>
-                      <version>[3.9.7,)</version>
-                    </requireMavenVersion>
-                  </rules>
-                </configuration>
-              </execution>
-            </executions>
-          </plugin>
           <plugin>
             <groupId>org.sonatype.plugins</groupId>
             <artifactId>nexus-staging-maven-plugin</artifactId>
