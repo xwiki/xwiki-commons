@@ -335,7 +335,7 @@
     <maven-enforcer.version>3.7.0</maven-enforcer.version>
 
     <!-- The version of the Maven Plugin Tools (maven-plugin-*) -->
-    <maven.plugin.tools.version>3.12.0</maven.plugin.tools.version>
+    <maven.plugin.tools.version>3.16.0</maven.plugin.tools.version>
 
     <!-- The version of the Maven Remote Resource plugin -->
     <maven-remote-resources-plugin.version>3.3.0</maven-remote-resources-plugin.version>
@@ -3372,6 +3372,30 @@
       <id>release-contrib</id>
       <build>
         <plugins>
+          <!-- Make sure the deployment won't fail because of a Maven bug -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>enforce-maven-release-contrib</id>
+                <goals>
+                  <goal>enforce</goal>
+                </goals>
+                <configuration>
+                  <rules>
+                    <requireMavenVersion>
+                      <!-- With Maven Plugin Tools 3.13.0+, nexus-staging-maven-plugin fails to deploy a Maven plugin
+                           with a NullPointerException in Metadata.merge with Maven older than 3.9.7.
+                           See https://issues.apache.org/jira/browse/MNG-8121. -->
+                      <message>You must release with Maven 3.9.7 minimum (see MNG-8121)!</message>
+                      <version>[3.9.7,)</version>
+                    </requireMavenVersion>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
           <plugin>
             <groupId>org.sonatype.plugins</groupId>
             <artifactId>nexus-staging-maven-plugin</artifactId>
