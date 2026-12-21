@@ -1141,7 +1141,7 @@
         <version>${logback.version}</version>
       </dependency>
       <!-- External libraries using Commons Logging will delegate to SLF4J (Commons Logging 1.3+ detects SLF4J and
-           delegates to it) -->
+           delegates to it, older versions are a logging system of their own) -->
       <dependency>
         <groupId>commons-logging</groupId>
         <artifactId>commons-logging</artifactId>
@@ -1781,11 +1781,8 @@
               <rules>
                 <bannedDependencies>
                   <searchTransitive>true</searchTransitive>
-                  <message>XWiki uses SLF4J for logging. Don't use Commons Logging older than 1.3, jcl-over-slf4j or Log4J 1.x/2.x.</message>
+                  <message>XWiki uses SLF4J for logging. Don't use jcl-over-slf4j, Commons Logging API or Log4J 1.x/2.x.</message>
                   <excludes>
-                    <!-- Commons Logging 1.3+ delegates to SLF4J (when Log4J API is redirected to SLF4J), older versions
-                         are a logging system of their own -->
-                    <exclude>commons-logging:commons-logging:(,1.3.0)</exclude>
                     <exclude>commons-logging:commons-logging-api</exclude>
                     <!-- Conflicts with Commons Logging (both provide the org.apache.commons.logging package) -->
                     <exclude>org.slf4j:jcl-over-slf4j</exclude>
