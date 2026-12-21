@@ -3388,7 +3388,8 @@
                       <!-- With Maven Plugin Tools 3.13.0+, nexus-staging-maven-plugin fails to deploy a Maven plugin
                            with a NullPointerException in Metadata.merge with Maven older than 3.9.7.
                            See https://issues.apache.org/jira/browse/MNG-8121.
-                           TODO: remove this rule when nexus-staging-maven-plugin is not used anymore. -->
+                           TODO: remove this rule when nexus-staging-maven-plugin is not used anymore in the XWiki
+                           ecosystem. -->
                       <message>You must release with Maven 3.9.7 minimum (see MNG-8121)!</message>
                       <version>[3.9.7,)</version>
                     </requireMavenVersion>
