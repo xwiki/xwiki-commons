@@ -3166,7 +3166,9 @@
                   <rules>
                     <requireJavaVersion>
                       <message>You must release with Java ${xwiki.java.version}!</message>
-                      <version>${xwiki.java.version}</version>
+                      <!-- Accept any update of the expected major version, and only that one: "21" would mean 21 or greater,
+                           and "[21]" would only match 21.0.0 -->
+                      <version>[${xwiki.java.version},${xwiki.java.version}.999]</version>
                     </requireJavaVersion>
                   </rules>
                 </configuration>
