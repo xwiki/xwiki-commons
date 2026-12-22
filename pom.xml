@@ -3179,6 +3179,12 @@
           <value>true</value>
         </property>
       </activation>
+      <properties>
+        <!-- jira-maven-plugin requires Maven 3.9.5+.
+             TODO: remove these properties when the default minimum Maven version is upgraded to 3.9.5 or greater. -->
+        <maven.minimum.version>3.9.5</maven.minimum.version>
+        <maven.minimum.version.message>You must release with Maven ${maven.minimum.version} minimum!</maven.minimum.version.message>
+      </properties>
       <build>
         <plugins>
           <!-- Deploy source package -->
@@ -3270,7 +3276,7 @@
           <plugin>
             <groupId>net.sigmalab.maven.plugins</groupId>
             <artifactId>jira-maven-plugin</artifactId>
-            <version>0.9.7</version>
+            <version>0.14.1</version>
             <configuration>
               <skip>${xwiki.release.jira.skip}</skip>
               <settingsKey>${xwiki.release.jira.settingsKey}</settingsKey>
