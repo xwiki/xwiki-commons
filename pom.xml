@@ -500,18 +500,7 @@
       <dependency>
         <groupId>org.glassfish.jaxb</groupId>
         <artifactId>jaxb-runtime</artifactId>
-        <version>2.3.9</version>
-        <exclusions>
-          <!-- Wrong id -->
-          <exclusion>
-            <groupId>jakarta.xml.bind</groupId>
-            <artifactId>jakarta.xml.bind-api</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>com.sun.activation</groupId>
-            <artifactId>jakarta.activation</artifactId>
-          </exclusion>
-        </exclusions>
+        <version>4.0.10</version>
       </dependency>
 
       <!-- RESTful Web Services (JAX-RS) -->
@@ -1815,7 +1804,7 @@
               <rules>
                 <bannedDependencies>
                   <searchTransitive>true</searchTransitive>
-                  <message>XWiki uses org.glassfish.jaxb:jaxb-runtime instead</message>
+                  <message>Use org.glassfish.jaxb:jaxb-runtime (jakarta.xml.bind) or org.xwiki.commons:xwiki-commons-javax-jaxb-runtime (javax.xml.bind) instead</message>
                   <excludes>
                     <exclude>com.sun.xml.bind:jaxb-impl</exclude>
                     <exclude>com.sun.xml.bind:jaxb-core</exclude>
