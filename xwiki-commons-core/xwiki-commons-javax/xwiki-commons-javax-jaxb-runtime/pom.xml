@@ -44,8 +44,9 @@
     <javax.jaxb.shaded.prefix>org.xwiki.javax.jaxb.shaded</javax.jaxb.shaded.prefix>
   </properties>
   <dependencies>
-    <!-- Only used as an input of the shading (optional so that it's never visible to the modules depending on this one,
-         including inside the same reactor) -->
+    <!-- Only used as an input of the shading. It's optional so that it's never visible to the modules depending on this
+         one, including inside the same reactor. The provided scope cannot be used for that: the shade plugin only
+         considers the compile and runtime dependencies, so it would silently produce an empty JAR. -->
     <dependency>
       <groupId>com.sun.xml.bind</groupId>
       <artifactId>jaxb-impl</artifactId>
