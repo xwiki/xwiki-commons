@@ -25,7 +25,6 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.FileContents;
 import com.puppycrawl.tools.checkstyle.api.FullIdent;
@@ -39,44 +38,13 @@ import com.puppycrawl.tools.checkstyle.utils.AnnotationUtil;
  * @version $Id$
  * @since 7.0M1
  */
-public class UnstableAnnotationCheck extends AbstractCheck
+public class UnstableAnnotationCheck extends AbstractAPIElementCheck
 {
     private String packageName;
 
     private String classOrInterfaceorEnumName;
 
     private String currentVersion;
-
-    @Override
-    public int[] getDefaultTokens()
-    {
-        return new int[]{
-            TokenTypes.PACKAGE_DEF,
-            TokenTypes.INTERFACE_DEF,
-            TokenTypes.CLASS_DEF,
-            TokenTypes.METHOD_DEF,
-            TokenTypes.CTOR_DEF,
-            TokenTypes.VARIABLE_DEF,
-            TokenTypes.ENUM_DEF,
-            TokenTypes.ENUM_CONSTANT_DEF,
-            TokenTypes.RECORD_DEF,
-            TokenTypes.ANNOTATION_DEF,
-            TokenTypes.ANNOTATION_FIELD_DEF,
-            TokenTypes.COMPACT_CTOR_DEF
-        };
-    }
-
-    @Override
-    public int[] getAcceptableTokens()
-    {
-        return getDefaultTokens();
-    }
-
-    @Override
-    public int[] getRequiredTokens()
-    {
-        return getDefaultTokens();
-    }
 
     public void setCurrentVersion(String currentVersion)
     {
