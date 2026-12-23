@@ -66,17 +66,60 @@ class SinceFormatCheckTest extends AbstractModuleTestSupport
     @Test
     void checkVersionFormat() throws Exception
     {
-        String formatError = "%s: The format of the version is <major>.<minor>.<bugfix>[RC<rc index>]"
-            + " for [org.xwiki.tool.checkstyle.test.TestClassWithVariousSinceVersions.%s]. Got [%s].";
-
         // @formatter:off
         final String[] expected = {
-            String.format(formatError, "59:5", "invalid1()", "16.0"),
-            String.format(formatError, "67:5", "invalid2()", "17.0"),
-            String.format(formatError, "75:5", "invalid3()", "17.0.0-rc-1")};
+            formatError("59:5", "TestClassWithVariousSinceVersions.invalid1()", "16.0"),
+            formatError("67:5", "TestClassWithVariousSinceVersions.invalid2()", "17.0"),
+            formatError("75:5", "TestClassWithVariousSinceVersions.invalid3()", "17.0.0-rc-1")};
         // @formatter:on
 
         verify(this.checkConfig, getPath("TestClassWithVariousSinceVersions.java"), expected);
+    }
+
+    @Test
+    void checkVersionFormatOnAllElements() throws Exception
+    {
+        String name = "TestClassWithSinceOnAllElements.";
+
+        // @formatter:off
+        final String[] expected = {
+            formatError("32:5", name + "CONSTANT", "18.1.0RCA"),
+            formatError("42:5", name + "TestClassWithSinceOnAllElements()", "18.2"),
+            formatError("49:5", name + "TestEnum", "18.3"),
+            formatError("54:9", name + "TestEnum.VALUE", "18.4"),
+            formatError("60:5", name + "TestRecord", "18.5"),
+            formatError("65:9", name + "TestRecord.TestRecord()", "18.6"),
+            formatError("73:5", name + "TestAnnotation", "18.7"),
+            formatError("78:9", name + "TestAnnotation.value", "18.8"),
+            formatError("84:5", name + "notANumber()", "XWiki 18.9.0"),
+            formatError("91:5", name + "empty()", ""),
+            formatError("96:5", name + "singleLine()", "18.10")
+        };
+        // @formatter:on
+
+        verify(this.checkConfig, getPath("TestClassWithSinceOnAllElements.java"), expected);
+    }
+
+    @Test
+    void checkVersionFormatInDeprecatedAnnotation() throws Exception
+    {
+        String name = "TestClassWithDeprecatedSince.";
+
+        // @formatter:off
+        final String[] expected = {
+            formatError("38:5", name + "INVALID", "17.5RC1"),
+            formatError("41:5", name + "invalidSecondVersion()", "18.10"),
+            formatError("46:5", name + "invalidSeparator()", "19.0.0RC1/18.10.1")
+        };
+        // @formatter:on
+
+        verify(this.checkConfig, getPath("TestClassWithDeprecatedSince.java"), expected);
+    }
+
+    private String formatError(String position, String elementName, String version)
+    {
+        return String.format("%s: The format of the version is <major>.<minor>.<bugfix>[RC<rc index>]"
+            + " for [org.xwiki.tool.checkstyle.test.%s]. Got [%s].", position, elementName, version);
     }
 
     @Override

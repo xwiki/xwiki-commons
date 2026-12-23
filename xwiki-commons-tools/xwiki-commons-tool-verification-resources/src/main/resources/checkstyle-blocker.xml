@@ -44,7 +44,8 @@
       <property name="currentVersion" value="${currentVersion}" default=""/>
     </module>
 
-    <!-- Verify that @since javadoc tags don't define several versions -->
+    <!-- Verify the format of the versions in @since javadoc tags (a single version per tag) and in
+         @Deprecated(since) -->
     <module name="org.xwiki.tool.checkstyle.SinceFormatCheck"/>
 
   </module>

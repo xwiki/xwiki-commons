@@ -104,7 +104,7 @@ public final class MavenUtils
     /**
      * The name of the repository property indicating if it should be used for release versions.
      * 
-     * @since 18.1.0RCA
+     * @since 18.1.0RC1
      * @since 17.10.4
      */
     public static final String REPOSITORY_PROPERTY_RELEASE = "maven.release";
@@ -112,7 +112,7 @@ public final class MavenUtils
     /**
      * The name of the repository property indicating if it should be used for snapshot versions.
      * 
-     * @since 18.1.0RCA
+     * @since 18.1.0RC1
      * @since 17.10.4
      */
     public static final String REPOSITORY_PROPERTY_SNAPSHOT = "maven.snapshot";
