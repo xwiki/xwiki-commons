@@ -42,6 +42,9 @@
     <!-- Verify that tests don't generate files outside the module's "target" directory. -->
     <module name="org.xwiki.tool.checkstyle.TemporaryFileCheck"/>
 
+    <!-- Each class, interface or static member is imported individually in test sources too. See checkstyle.xml. -->
+    <module name="AvoidStarImport"/>
+
     <!-- Enforce the same import order as in main sources, since an IDE reorders the imports of a test class just as
          much as those of a main class. See checkstyle.xml for the rationale of each property. -->
     <module name="ImportOrder">
