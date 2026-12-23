@@ -49,6 +49,14 @@
       "allowedVersions": "!/-jdk5$/"
     },
 
+    // com.sun.xml.bind:jaxb-impl is only used by xwiki-commons-javax-jaxb-runtime, which repackages the JAXB runtime
+    // based on javax.xml.bind. Starting with version 3 it's based on jakarta.xml.bind, for which XWiki uses
+    // org.glassfish.jaxb:jaxb-runtime.
+    {
+      "matchPackageNames": ["com.sun.xml.bind:jaxb-impl"],
+      "allowedVersions": "/^2\\./"
+    },
+
     // maven.build.version and maven.resolver.build.version are the versions of Maven and Maven Resolver used to build
     // XWiki and its Maven plugins, they must not be upgraded just because a more recent version exists. The versions to
     // keep up to date are the ones embedded in the XWiki runtime (maven.runtime.version and
