@@ -28,6 +28,8 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  *
  * @version $Id$
  * @since 19.0.0RC1
+ * @since 18.10.2
+ * @since 17.10.17
  */
 abstract class AbstractAPIElementCheck extends AbstractCheck
 {
