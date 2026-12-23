@@ -357,7 +357,8 @@
             <licenseSets>
               <licenseSet>
                 <header>license.txt</header>
-                <!-- We're only interested in checking our sources and our POMs -->
+                <!-- We're only interested in checking our sources and our POMs. Note that the plugin ignores the "node"
+                     directories by default: ESLint checks the headers there. -->
                 <includes>
                   <!-- At the moment, only check the following list of files for license headers -->
                   <include>pom.xml</include>
@@ -369,6 +370,8 @@
                   <include>src/**/*.vm</include>
                   <include>src/**/*.js</include>
                   <include>src/**/*.vue</include>
+                  <include>src/**/*.css</include>
+                  <include>src/**/*.less</include>
                 </includes>
                 <excludes>
                   <!-- At the moment we don't have a comment syntax for components.txt files so we need to exclude them
@@ -391,12 +394,15 @@
               <headerDefinition>license-batch-definition.xml</headerDefinition>
               <headerDefinition>license-vm-definition.xml</headerDefinition>
             </headerDefinitions>
-            <!-- Our Java, XML and VM styles aren't the default so we need to change the mapping -->
+            <!-- Some of our styles aren't the default ones so we need to change the mapping -->
             <mapping>
               <java>SLASHSTAR_STYLE</java>
               <aj>SLASHSTAR_STYLE</aj>
               <vm>SHARPSHARP_STYLE</vm>
               <vue>XML_STYLE</vue>
+              <!-- Don't use a style starting with "/*!" since the minification keeps such a comment. -->
+              <css>SLASHSTAR_STYLE</css>
+              <less>SLASHSTAR_STYLE</less>
             </mapping>
           </configuration>
           <!-- Add a dependency since this is where the license-maven-plugin plugin will find the license.txt file -->
