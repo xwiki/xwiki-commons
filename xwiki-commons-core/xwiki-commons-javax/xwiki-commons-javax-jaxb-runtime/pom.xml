@@ -40,7 +40,7 @@
     <xwiki.jacoco.skip>true</xwiki.jacoco.skip>
     <!-- com.sun.xml.bind:jaxb-impl is what is repackaged here -->
     <xwiki.enforcer.enforce-javax.xml.bind-runtime.skip>true</xwiki.enforcer.enforce-javax.xml.bind-runtime.skip>
-    <javax.jaxb.version>2.3.9</javax.jaxb.version>
+    <javax.jaxb.version>3.0.2</javax.jaxb.version>
     <javax.jaxb.shaded.prefix>org.xwiki.javax.jaxb.shaded</javax.jaxb.shaded.prefix>
   </properties>
   <dependencies>
