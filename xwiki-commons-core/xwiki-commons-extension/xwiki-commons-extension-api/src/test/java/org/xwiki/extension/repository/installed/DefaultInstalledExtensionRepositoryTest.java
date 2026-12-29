@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -745,5 +746,90 @@ class DefaultInstalledExtensionRepositoryTest
         assertSame(this.resources.installedorphaneddependencyd, child.getExtension());
         assertEquals(Namespace.ROOT, child.getNamespace());
         assertEquals(0, child.getChildren().size());
+    }
+
+    /**
+     * Simulate another member of the cluster by creating new instances of the repositories, working on the same
+     * storage.
+     */
+    private DefaultInstalledExtensionRepository createOtherMember() throws Exception
+    {
+        this.componentManager.registerComponent(
+            this.componentManager.getComponentDescriptor(LocalExtensionRepository.class, "default"));
+        this.componentManager.registerComponent(
+            this.componentManager.getComponentDescriptor(InstalledExtensionRepository.class, "default"));
+
+        return this.componentManager.getInstance(InstalledExtensionRepository.class);
+    }
+
+    @Test
+    void loadAndUnloadInstalledExtension() throws Exception
+    {
+        DefaultInstalledExtensionRepository otherMember = createOtherMember();
+        ExtensionId id = TestResources.REMOTE_SIMPLE_ID;
+
+        // Unknown extension
+        assertNull(otherMember.loadInstalledExtension(id, null));
+
+        this.localExtensionRepository.storeExtension(this.repositoryManager.resolve(id));
+
+        // Stored but not installed
+        assertNull(otherMember.loadInstalledExtension(id, "namespace1"));
+
+        LocalExtension localExtension = this.localExtensionRepository.getLocalExtension(id);
+        this.installedExtensionRepository.installExtension(localExtension, "namespace1", true,
+            Map.of("key", "value"));
+        assertNull(otherMember.getInstalledExtension(id));
+
+        InstalledExtension installed = otherMember.loadInstalledExtension(id, "namespace1");
+
+        assertSame(installed, otherMember.getInstalledExtension(id.getId(), "namespace1"));
+        assertTrue(installed.isValid("namespace1"));
+        assertTrue(installed.isDependency("namespace1"));
+        assertEquals("value", installed.getNamespaceProperty("key", "namespace1"));
+        assertNull(otherMember.getInstalledExtension(id.getId(), "namespace2"));
+        // Installed on another namespace only
+        assertNull(otherMember.loadInstalledExtension(id, "namespace2"));
+
+        // Second namespace
+        this.installedExtensionRepository.installExtension(localExtension, "namespace2", false);
+        assertSame(installed, otherMember.loadInstalledExtension(id, "namespace2"));
+        assertEquals(Set.of("namespace1", "namespace2"), Set.copyOf(installed.getNamespaces()));
+        assertFalse(installed.isDependency("namespace2"));
+
+        // Uninstall only from the memory
+        otherMember.unloadInstalledExtension(id, "namespace1");
+        assertNull(otherMember.getInstalledExtension(id.getId(), "namespace1"));
+        assertSame(installed, otherMember.getInstalledExtension(id.getId(), "namespace2"));
+        otherMember.unloadInstalledExtension(id, "namespace2");
+        assertNull(otherMember.getInstalledExtension(id));
+        // Not installed anymore
+        otherMember.unloadInstalledExtension(id, "namespace2");
+
+        // The storage was not modified
+        assertNotNull(createOtherMember().getInstalledExtension(id.getId(), "namespace1"));
+    }
+
+    @Test
+    void loadInstalledExtensionWhenRemovedFromStorage() throws Exception
+    {
+        DefaultInstalledExtensionRepository otherMember = createOtherMember();
+        LocalExtensionRepository otherLocalRepository =
+            this.componentManager.getInstance(LocalExtensionRepository.class);
+        assertTrue(otherLocalRepository.exists(TestResources.INSTALLED_ID));
+
+        this.localExtensionRepository
+            .removeExtension(this.localExtensionRepository.getLocalExtension(TestResources.INSTALLED_ID));
+
+        assertNull(otherMember.loadInstalledExtension(TestResources.INSTALLED_ID, null));
+        assertFalse(otherLocalRepository.exists(TestResources.INSTALLED_ID));
+    }
+
+    @Test
+    void unloadInstalledExtensionFromNamespaceWhenInstalledOnRoot()
+    {
+        this.installedExtensionRepository.unloadInstalledExtension(TestResources.INSTALLED_ID, "namespace");
+
+        assertNotNull(this.installedExtensionRepository.getInstalledExtension(TestResources.INSTALLED_ID));
     }
 }

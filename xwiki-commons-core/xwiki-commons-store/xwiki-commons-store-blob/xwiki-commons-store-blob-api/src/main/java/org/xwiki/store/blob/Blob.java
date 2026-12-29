@@ -21,7 +21,10 @@ package org.xwiki.store.blob;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 
+import org.xwiki.stability.Unstable;
 import org.xwiki.store.StreamProvider;
 
 /**
@@ -41,6 +44,26 @@ public interface Blob extends StreamProvider
      * @return the path of this blob inside its store
      */
     BlobPath getPath();
+
+    /**
+     * Returns the URI identifying this blob, whether it exists or not. Contrary to {@link #getPath()}, which is
+     * relative to the store, the URI also locates the store. When the blob is a local file, this is the {@code file:}
+     * URI of that file.
+     *
+     * @return the URI of this blob, for example {@code file:///data/store/a/b.txt} or
+     *     {@code s3://bucket/store/a/b.txt}; by default {@code blob:/<store name>/<blob path>}
+     * @since 19.0.0RC1
+     */
+    @Unstable
+    default URI toURI()
+    {
+        try {
+            return new URI("blob", null, '/' + getStore().getName() + '/' + String.join("/", getPath().getNames()),
+                null);
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException("Failed to create the URI of the blob [%s]".formatted(getPath()), e);
+        }
+    }
 
     /**
      * @return true if the blob exists, false otherwise

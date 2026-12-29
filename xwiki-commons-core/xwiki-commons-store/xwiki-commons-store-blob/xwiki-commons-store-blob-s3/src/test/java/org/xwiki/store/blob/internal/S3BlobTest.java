@@ -21,6 +21,7 @@ package org.xwiki.store.blob.internal;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -89,6 +90,23 @@ class S3BlobTest
     void setUp()
     {
         this.blob = new S3Blob(BLOB_PATH, BUCKET, KEY, this.store, this.s3Client);
+    }
+
+    @Test
+    void toURI()
+    {
+        assertEquals(URI.create("s3://bucket/key"), this.blob.toURI());
+        // Characters which are not valid in a host (bucket) or a path (key)
+        assertEquals(URI.create("s3://my_bucket/prefix/my%20blob%25.txt"),
+            new S3Blob(BLOB_PATH, "my_bucket", "prefix/my blob%.txt", this.store, this.s3Client).toURI());
+    }
+
+    @Test
+    void toURIWhenInvalidBucket()
+    {
+        S3Blob invalidBlob = new S3Blob(BLOB_PATH, "[invalid", KEY, this.store, this.s3Client);
+
+        assertThrows(IllegalStateException.class, invalidBlob::toURI);
     }
 
     @Test

@@ -37,7 +37,7 @@ import org.xwiki.store.blob.BlobStorePropertiesCustomizer;
  * Applies only when the profile type is "filesystem" and store name equals the extension/repository name.
  *
  * @version $Id$
- * @since 18.2.0RC1
+ * @since 19.0.0RC1
  */
 @Component
 @Singleton

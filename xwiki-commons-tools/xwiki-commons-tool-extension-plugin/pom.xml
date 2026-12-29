@@ -81,6 +81,12 @@
       <artifactId>xwiki-commons-environment-standard</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- Needed by the local extension repository -->
+    <dependency>
+      <groupId>org.xwiki.commons</groupId>
+      <artifactId>xwiki-commons-store-blob-filesystem</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.xwiki.commons</groupId>
       <artifactId>xwiki-commons-observation-local</artifactId>

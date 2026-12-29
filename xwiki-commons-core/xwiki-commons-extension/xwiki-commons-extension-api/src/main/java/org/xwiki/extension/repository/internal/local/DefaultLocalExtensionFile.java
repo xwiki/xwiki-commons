@@ -21,6 +21,7 @@ package org.xwiki.extension.repository.internal.local;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 
 import org.xwiki.extension.LocalExtensionFile;
 import org.xwiki.store.blob.Blob;
@@ -39,18 +40,22 @@ public class DefaultLocalExtensionFile implements LocalExtensionFile
      */
     private final Blob blob;
 
+    private final LocalExtensionFileResolver fileResolver;
+
     /**
      * @param blob the blob holding the local extension file
-     * @since 18.2.0RC1
+     * @param fileResolver used to access the blob as a file
+     * @since 19.0.0RC1
      */
-    public DefaultLocalExtensionFile(Blob blob)
+    public DefaultLocalExtensionFile(Blob blob, LocalExtensionFileResolver fileResolver)
     {
         this.blob = blob;
+        this.fileResolver = fileResolver;
     }
 
     /**
      * @return the blob holding the local extension file
-     * @since 18.2.0RC1
+     * @since 19.0.0RC1
      */
     public Blob getBlob()
     {
@@ -84,16 +89,16 @@ public class DefaultLocalExtensionFile implements LocalExtensionFile
     @Override
     public String getAbsolutePath()
     {
-        // FIXME: hardly the same meaning as before, but not sure what to do...
-        // At best we can hack something by going through FileSystemBlob probably, but there is nothing we can do when
-        // the blob store an anything else than filesystem
-        return getBlob().getPath().absolute().toString();
+        try {
+            return this.fileResolver.getFile(getBlob()).getAbsolutePath();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to access the blob [%s] as a file".formatted(getBlob()), e);
+        }
     }
 
     @Override
     public String getName()
     {
-        // FIXME: is #toString really an API here ?
         return getBlob().getPath().getFileName().toString();
     }
 }

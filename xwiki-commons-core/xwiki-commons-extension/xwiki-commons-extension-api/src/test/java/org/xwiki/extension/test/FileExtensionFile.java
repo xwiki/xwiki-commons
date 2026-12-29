@@ -31,7 +31,7 @@ import org.xwiki.extension.LocalExtensionFile;
  * A filesystem based implementation of {@link LocalExtensionFile}.
  *
  * @version $Id$
- * @since 18.2.0RC1
+ * @since 19.0.0RC1
  */
 public class FileExtensionFile implements ExtensionFile
 {

@@ -97,9 +97,14 @@ public class FileSystemBlobStore extends AbstractBlobStore<FileSystemBlobStorePr
      */
     public Path getBlobFilePath(BlobPath blobPath)
     {
-        Path currentPath = this.basePath;
+        return resolve(this.basePath, blobPath);
+    }
 
-        // Append each segment of the BlobPath to the base path.
+    private static Path resolve(Path rootPath, BlobPath blobPath)
+    {
+        Path currentPath = rootPath;
+
+        // Append each segment of the BlobPath to the root path.
         for (String segment : blobPath.getNames()) {
             currentPath = currentPath.resolve(segment);
         }
@@ -117,11 +122,15 @@ public class FileSystemBlobStore extends AbstractBlobStore<FileSystemBlobStorePr
             // List files recursively, ignoring directories.
             try {
                 Path normalizedAbsolutePath = absolutePath.normalize();
+                // The root directory might be a link (to a location shared by several instances, for example), which
+                // Files#walk would not follow. The links located inside the store are not followed.
+                Path realPath = resolve(this.basePath.toRealPath(), path);
                 // The caller is responsible for closing the stream.
                 //noinspection resource
-                return Files.walk(normalizedAbsolutePath)
+                return Files.walk(realPath)
                     .filter(Files::isRegularFile)
-                    .map(p -> toBlobFromAbsolute(p.normalize(), normalizedAbsolutePath, path));
+                    .map(p -> toBlobFromAbsolute(normalizedAbsolutePath.resolve(realPath.relativize(p)),
+                        normalizedAbsolutePath, path));
             } catch (IOException e) {
                 throw new BlobStoreException("Failed to list blobs in directory: " + absolutePath, e);
             }

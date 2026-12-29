@@ -76,13 +76,14 @@ public class DefaultLocalExtension extends AbstractExtension implements LocalExt
     }
 
     /**
-     * @param blob the extension file in the filesystem
+     * @param blob the blob containing the extension file
+     * @param fileResolver used to access the blob as a file
      * @see #getFile()
-     * @since 18.2.0RC1
+     * @since 19.0.0RC1
      */
-    public void setBlob(Blob blob)
+    public void setBlob(Blob blob, LocalExtensionFileResolver fileResolver)
     {
-        setFile(new DefaultLocalExtensionFile(blob));
+        setFile(new DefaultLocalExtensionFile(blob, fileResolver));
         putProperty(PKEY_FILE, this.file);
     }
 

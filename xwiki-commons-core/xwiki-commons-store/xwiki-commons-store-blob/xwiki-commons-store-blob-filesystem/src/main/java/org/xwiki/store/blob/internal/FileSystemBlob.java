@@ -22,6 +22,7 @@ package org.xwiki.store.blob.internal;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.nio.channels.Channels;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.FileAlreadyExistsException;
@@ -74,6 +75,12 @@ public class FileSystemBlob extends AbstractBlob<FileSystemBlobStore>
     {
         super(store, blobPath);
         this.absolutePath = absolutePath;
+    }
+
+    @Override
+    public URI toURI()
+    {
+        return this.absolutePath.toUri();
     }
 
     @Override

@@ -98,6 +98,26 @@ class FileSystemBlobStoreTest extends XWikiTempDirExtension
     }
 
     @Test
+    void listDescendantsWhenRootDirectoryIsALink() throws Exception
+    {
+        Path target = Files.createDirectory(this.basePath.resolve("target"));
+        Path link = Files.createSymbolicLink(this.basePath.resolve("link"), target);
+        FileSystemBlobStoreProperties linkProperties = new FileSystemBlobStoreProperties();
+        linkProperties.setRootDirectory(link);
+        BlobStore linkStore = new FileSystemBlobStore("link-store", linkProperties);
+
+        Blob blob = linkStore.getBlob(BlobPath.absolute("folder", "file.txt"));
+        blob.writeFromStream(new ByteArrayInputStream("content".getBytes()));
+
+        try (Stream<Blob> blobs = linkStore.listDescendants(BlobPath.root())) {
+            assertEquals(List.of(blob), blobs.toList());
+        }
+        try (Stream<Blob> blobs = linkStore.listDescendants(BlobPath.absolute("folder"))) {
+            assertEquals(List.of(blob), blobs.toList());
+        }
+    }
+
+    @Test
     void constructor()
     {
         assertSame(this.properties, this.blobStore.getProperties());

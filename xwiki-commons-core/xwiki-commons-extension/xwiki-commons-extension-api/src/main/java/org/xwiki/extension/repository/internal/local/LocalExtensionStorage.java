@@ -22,6 +22,7 @@ package org.xwiki.extension.repository.internal.local;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -41,6 +42,7 @@ import org.xwiki.store.blob.Blob;
 import org.xwiki.store.blob.BlobPath;
 import org.xwiki.store.blob.BlobStore;
 import org.xwiki.store.blob.BlobStoreException;
+import org.xwiki.store.blob.BlobWriteMode;
 
 /**
  * Manipulate the extension filesystem repository storage.
@@ -60,6 +62,8 @@ public class LocalExtensionStorage
      */
     private static final String DESCRIPTOR_EXT = "xed";
 
+    private static final String DESCRIPTOR_SUFFIX = '.' + DESCRIPTOR_EXT;
+
     /**
      * The repository.
      */
@@ -75,25 +79,29 @@ public class LocalExtensionStorage
      */
     private BlobStore store;
 
+    private LocalExtensionFileResolver fileResolver;
+
     /**
      * @param repository the repository
      * @param store the blob store where the extension files are located
+     * @param fileResolver used to access the blobs as files
      * @param componentManager used to lookup needed components
      * @throws ComponentLookupException can't find ExtensionSerializer
-     * @since 18.2.0RC1
+     * @since 19.0.0RC1
      */
     public LocalExtensionStorage(DefaultLocalExtensionRepository repository, BlobStore store,
-        ComponentManager componentManager) throws ComponentLookupException
+        LocalExtensionFileResolver fileResolver, ComponentManager componentManager) throws ComponentLookupException
     {
         this.repository = repository;
         this.store = store;
+        this.fileResolver = fileResolver;
 
         this.extensionSerializer = componentManager.getInstance(ExtensionSerializer.class);
     }
 
     /**
      * @return the repository folder
-     * @since 18.2.0RC1
+     * @since 19.0.0RC1
      */
     public BlobStore getBlobStore()
     {
@@ -109,24 +117,43 @@ public class LocalExtensionStorage
     {
         // Load local extension from repository
 
-        Stream<Blob> blobStream;
-        try {
-            blobStream = this.store.listDescendants(BlobPath.root());
-        } catch (BlobStoreException e) {
-            throw new IOException("Failed to list blobs in local repository", e);
-        }
-
-        blobStream.forEach(blob -> {
-            if (blob.getPath().getFileName().endsWith(DESCRIPTOR_EXT)) {
+        try (Stream<Blob> blobStream = this.store.listDescendants(BlobPath.root())) {
+            blobStream.filter(blob -> isDescriptor(blob.getPath())).forEach(blob -> {
                 try {
                     DefaultLocalExtension localExtension = loadDescriptor(blob);
 
                     this.repository.addLocalExtension(localExtension);
                 } catch (Exception e) {
-                    LOGGER.warn("Failed to load extension from blob [" + blob.getPath() + "] in local repository", e);
+                    LOGGER.warn("Failed to load extension from blob [{}] in local repository: [{}]", blob.getPath(),
+                        ExceptionUtils.getRootCauseMessage(e));
                 }
-            }
-        });
+            });
+        } catch (BlobStoreException e) {
+            throw new IOException("Failed to list blobs in local repository", e);
+        }
+    }
+
+    private boolean isDescriptor(BlobPath path)
+    {
+        // BlobPath#endsWith compares complete path elements, and not characters
+        return path.getFileName().toString().endsWith(DESCRIPTOR_SUFFIX);
+    }
+
+    /**
+     * Read the current state of an extension in the storage.
+     *
+     * @param id the identifier of the extension to load
+     * @param descriptorBlob the location of the descriptor, or null to use the standard location for this extension
+     * @return the stored extension, or null if it does not exist in the storage
+     * @throws InvalidExtensionException when failing to load the extension descriptor
+     * @throws BlobStoreException when failing to access the storage
+     */
+    DefaultLocalExtension loadExtension(ExtensionId id, Blob descriptorBlob)
+        throws InvalidExtensionException, BlobStoreException
+    {
+        Blob blob = descriptorBlob != null ? descriptorBlob : getNewDescriptorBlob(id);
+
+        return blob.exists() ? loadDescriptor(blob) : null;
     }
 
     /**
@@ -153,7 +180,7 @@ public class LocalExtensionStorage
 
             BlobPath extensionPath = getBlobPath(descriptor.getPath(), DESCRIPTOR_EXT, localExtension.getType());
             if (extensionPath != null) {
-                localExtension.setBlob(this.store.getBlob(extensionPath));
+                localExtension.setBlob(this.store.getBlob(extensionPath), this.fileResolver);
 
                 if (!localExtension.getFile().getBlob().exists()) {
                     throw new InvalidExtensionException("Failed to load local extension [" + descriptor + "]: ["
@@ -192,8 +219,19 @@ public class LocalExtensionStorage
             extension.setDescriptorBlob(blob);
         }
 
-        try (OutputStream os = blob.getOutputStream()) {
-            this.extensionSerializer.saveExtensionDescriptor(extension, os);
+        // Other instances sharing the same storage might be reading the current descriptor, so never expose a partially
+        // written one
+        BlobPath path = blob.getPath();
+        BlobPath temporaryPath = path.resolveSibling("%s.%s.tmp".formatted(path.getFileName(), UUID.randomUUID()));
+        try {
+            try (OutputStream os = this.store.getBlob(temporaryPath).getOutputStream()) {
+                this.extensionSerializer.saveExtensionDescriptor(extension, os);
+            }
+            this.store.moveBlob(temporaryPath, path, BlobWriteMode.REPLACE_EXISTING);
+        } catch (Exception e) {
+            this.store.deleteBlob(temporaryPath);
+
+            throw e;
         }
     }
 
@@ -287,29 +325,9 @@ public class LocalExtensionStorage
             try {
                 this.store.deleteBlob(extensionFilePath);
             } catch (BlobStoreException e) {
-                LOGGER.warn("Could not deleted the extension blob [{}] for extension [{}]. Root error: [{}]",
+                LOGGER.warn("Could not delete the extension blob [{}] for extension [{}]. Root error: [{}]",
                     extensionFilePath.toString(), extension.getId().getId(), ExceptionUtils.getRootCauseMessage(e));
             }
         }
-    }
-
-    /**
-     * The repository root folder and anything outside of it must never be deleted. Descriptors are loaded by scanning
-     * the root folder recursively, so a descriptor can also be located directly at its root, in which case the folder
-     * containing it is the root folder itself and belongs to the repository rather than to the extension.
-     *
-     * @param folderPath the path to check
-     * @return true if the passed folder must be kept
-     */
-    private boolean isProtectedFolder(Path folderPath)
-    {
-        if (folderPath == null) {
-            return true;
-        }
-
-        Path rootFolderPath = this.rootFolder.toPath().toAbsolutePath().normalize();
-        Path normalizedFolderPath = folderPath.toAbsolutePath().normalize();
-
-        return normalizedFolderPath.equals(rootFolderPath) || !normalizedFolderPath.startsWith(rootFolderPath);
     }
 }
