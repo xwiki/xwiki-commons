@@ -89,12 +89,12 @@ public class DefaultLocalExtensionRepository extends AbstractCachedExtensionRepo
     private transient ComponentManager componentManager;
 
     @Inject
-    private transient BlobStoreManager blobStoreManager;
+    private BlobStoreManager blobStoreManager;
 
     @Inject
-    private transient Environment environment;
+    private Environment environment;
 
-    private transient LocalExtensionFileResolver fileResolver;
+    private LocalExtensionFileResolver fileResolver;
 
     /**
      * Make the repository ignore features.

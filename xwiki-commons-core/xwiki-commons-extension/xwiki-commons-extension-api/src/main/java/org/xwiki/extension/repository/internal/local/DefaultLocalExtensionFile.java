@@ -99,6 +99,6 @@ public class DefaultLocalExtensionFile implements LocalExtensionFile
     @Override
     public String getName()
     {
-        return getBlob().getPath().getFileName().toString();
+        return LocalExtensionStorage.getFileName(getBlob().getPath());
     }
 }

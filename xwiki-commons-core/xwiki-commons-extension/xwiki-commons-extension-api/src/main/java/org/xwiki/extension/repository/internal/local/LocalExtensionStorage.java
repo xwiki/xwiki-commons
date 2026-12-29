@@ -77,9 +77,9 @@ public class LocalExtensionStorage
     /**
      * @see #getBlobStore()
      */
-    private BlobStore store;
+    private final BlobStore store;
 
-    private LocalExtensionFileResolver fileResolver;
+    private final LocalExtensionFileResolver fileResolver;
 
     /**
      * @param repository the repository
@@ -136,7 +136,18 @@ public class LocalExtensionStorage
     private boolean isDescriptor(BlobPath path)
     {
         // BlobPath#endsWith compares complete path elements, and not characters
-        return path.getFileName().toString().endsWith(DESCRIPTOR_SUFFIX);
+        return getFileName(path).endsWith(DESCRIPTOR_SUFFIX);
+    }
+
+    /**
+     * @param path the path of a blob
+     * @return the last element of the path, or an empty String if it's the root of the store
+     */
+    static String getFileName(BlobPath path)
+    {
+        BlobPath fileName = path.getFileName();
+
+        return fileName != null ? fileName.toString() : "";
     }
 
     /**
@@ -257,9 +268,9 @@ public class LocalExtensionStorage
             return null;
         }
 
-        String baseName = getBaseName(basePath.getFileName().toString(), baseType);
+        String baseName = getBaseName(getFileName(basePath), baseType);
 
-        return basePath.getParent().resolve(baseName + '.' + PathUtils.encode(type));
+        return basePath.resolveSibling(baseName + '.' + PathUtils.encode(type));
     }
 
     /**
@@ -312,7 +323,7 @@ public class LocalExtensionStorage
         } catch (BlobStoreException e) {
             LOGGER.warn(
                 "Couldn't delete the extension descriptor file [{}] when removing extension [{}]. Root error: [{}]",
-                extensionDescriptorFilePath.toString(), extension.getId().getId(),
+                extensionDescriptorFilePath, extension.getId().getId(),
                 ExceptionUtils.getRootCauseMessage(e));
         }
 
@@ -326,7 +337,7 @@ public class LocalExtensionStorage
                 this.store.deleteBlob(extensionFilePath);
             } catch (BlobStoreException e) {
                 LOGGER.warn("Could not delete the extension blob [{}] for extension [{}]. Root error: [{}]",
-                    extensionFilePath.toString(), extension.getId().getId(), ExceptionUtils.getRootCauseMessage(e));
+                    extensionFilePath, extension.getId().getId(), ExceptionUtils.getRootCauseMessage(e));
             }
         }
     }
