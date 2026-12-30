@@ -32,7 +32,7 @@
   <packaging>jar</packaging>
   <description>Implement various APIs exposed xwiki-commons-configuration-api</description>
   <properties>
-    <xwiki.jacoco.instructionRatio>0.92</xwiki.jacoco.instructionRatio>
+    <xwiki.jacoco.instructionRatio>0.94</xwiki.jacoco.instructionRatio>
     <!-- Name to display by the Extension Manager -->
     <xwiki.extension.name>Configuration Default</xwiki.extension.name>
     <!-- Category to display in the Extension Manager -->

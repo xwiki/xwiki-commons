@@ -48,6 +48,8 @@ class SystemEnvConfigurationSourceTest
     {
         private final Map<String, String> env = new LinkedHashMap<>();
 
+        private int variableLookups;
+
         @Override
         Map<String, String> getenv()
         {
@@ -57,6 +59,8 @@ class SystemEnvConfigurationSourceTest
         @Override
         String getenv(String name)
         {
+            this.variableLookups++;
+
             return env.get(name);
         }
     }
@@ -77,17 +81,17 @@ class SystemEnvConfigurationSourceTest
     @Test
     void getProperty()
     {
-        assertNull(this.configuration.getProperty(null));
-        assertNull(this.configuration.getProperty("doesnotexist"));
-        assertNull(this.configuration.getProperty("key", Integer.class));
-        assertEquals(1, this.configuration.getProperty("key", 1));
-
+        // The environment can't change while the JVM is running, so it's set before the first lookup.
         this.configuration.getenv().put("key", "value");
-
-        assertNull(this.configuration.getProperty("key"));
-
         this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "key", "14");
         this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "KEY", "15");
+        this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "key1_KEY2_key3_KEY4", "15");
+        this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "_31Key__40", "value");
+
+        assertNull(this.configuration.getProperty(null));
+        assertNull(this.configuration.getProperty("doesnotexist"));
+        assertNull(this.configuration.getProperty("doesnotexist", Integer.class));
+        assertEquals(1, this.configuration.getProperty("doesnotexist", 1));
 
         assertEquals("14", this.configuration.getProperty("key"));
         assertEquals("15", this.configuration.getProperty("KEY"));
@@ -96,17 +100,28 @@ class SystemEnvConfigurationSourceTest
         assertEquals(14, this.configuration.getProperty("key", Integer.class));
         assertEquals(14, this.configuration.getProperty("key", Integer.class, 1));
 
-        this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "key1_KEY2_key3_KEY4", "15");
-
         assertEquals("15", this.configuration.getProperty("key1:KEY2_key3.KEY4"));
-
-        this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "key1_KEY2_key3_KEY4", "15");
-
+        // Asked a second time to use the remembered variable name.
         assertEquals("15", this.configuration.getProperty("key1:KEY2_key3.KEY4"));
-
-        this.configuration.getenv().put(SystemEnvConfigurationSource.PREFIX + "_31Key__40", "value");
 
         assertEquals("value", this.configuration.getProperty("1Key.@"));
+
+        assertTrue(this.configuration.containsKey("key"));
+        assertFalse(this.configuration.containsKey("doesnotexist"));
+    }
+
+    @Test
+    void getPropertyWithoutConfigurationVariable()
+    {
+        this.configuration.getenv().put("key", "value");
+
+        assertNull(this.configuration.getProperty("key"));
+        assertEquals(1, this.configuration.getProperty("key", 1));
+        assertNull(this.configuration.getProperty("key", Integer.class));
+        assertFalse(this.configuration.containsKey("key"));
+
+        // Without any variable starting with the prefix, there is nothing to look for.
+        assertEquals(0, this.configuration.variableLookups);
     }
 
     @Test
