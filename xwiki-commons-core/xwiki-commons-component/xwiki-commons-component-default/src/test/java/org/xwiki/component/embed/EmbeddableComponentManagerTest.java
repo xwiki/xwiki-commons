@@ -149,6 +149,15 @@ class EmbeddableComponentManagerTest
         }
     }
 
+    public static class FailingDisposableRoleImpl implements TestRole, Disposable
+    {
+        @Override
+        public void dispose()
+        {
+            throw new IllegalStateException("Failed to dispose");
+        }
+    }
+
     public static class LoggingRoleImpl implements TestRole
     {
         private Logger logger;
@@ -996,6 +1005,36 @@ class EmbeddableComponentManagerTest
         // We check that the last component which had its dispose() called is DisposableWithPriorityRoleImpl since
         // it has the lowest priority.
         assertEquals("DisposableWithPriorityRoleImpl", lastDisposedComponent);
+    }
+
+    @Test
+    void disposeWhenComponentThrowsRuntimeException() throws Exception
+    {
+        EmbeddableComponentManager ecm = new EmbeddableComponentManager();
+
+        DefaultComponentDescriptor<TestRole> failingDescriptor = new DefaultComponentDescriptor<>();
+        failingDescriptor.setRoleType(TestRole.class);
+        failingDescriptor.setRoleHint("failing");
+        failingDescriptor.setImplementation(FailingDisposableRoleImpl.class);
+        ecm.registerComponent(failingDescriptor);
+        ecm.getInstance(TestRole.class, "failing");
+
+        // Use a low dispose priority to be sure that this component is disposed after the failing one.
+        DefaultComponentDescriptor<TestRole> descriptor = new DefaultComponentDescriptor<>();
+        descriptor.setRoleType(TestRole.class);
+        descriptor.setRoleHint("last");
+        descriptor.setImplementation(DisposableWithPriorityRoleImpl.class);
+        ecm.registerComponent(descriptor);
+        DisposableWithPriorityRoleImpl instance = ecm.getInstance(TestRole.class, "last");
+
+        ecm.dispose();
+
+        assertTrue(instance.isFinalized());
+        assertNull(ecm.getComponentDescriptor(TestRole.class, "failing"));
+        assertNull(ecm.getComponentDescriptor(TestRole.class, "last"));
+        assertEquals(1, this.logCapture.size());
+        assertEquals("Failed to dispose component with role type [interface org.xwiki.component.TestRole] and role "
+            + "hint [failing]", this.logCapture.getMessage(0));
     }
 
     @Test
