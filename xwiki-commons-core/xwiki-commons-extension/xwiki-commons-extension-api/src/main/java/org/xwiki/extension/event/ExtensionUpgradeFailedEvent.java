@@ -41,6 +41,8 @@ import org.xwiki.observation.event.EndEvent;
  */
 public class ExtensionUpgradeFailedEvent extends AbstractExtensionEvent implements EndEvent
 {
+    private static final long serialVersionUID = 1L;
+
     /**
      * Matches all extensions.
      */

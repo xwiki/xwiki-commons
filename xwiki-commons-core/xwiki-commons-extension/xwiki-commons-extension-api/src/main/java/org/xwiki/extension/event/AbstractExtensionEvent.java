@@ -19,6 +19,8 @@
  */
 package org.xwiki.extension.event;
 
+import java.io.Serializable;
+
 import org.apache.commons.lang3.Strings;
 import org.xwiki.extension.ExtensionId;
 
@@ -28,8 +30,10 @@ import org.xwiki.extension.ExtensionId;
  * @version $Id$
  * @since 4.0M1
  */
-public abstract class AbstractExtensionEvent implements ExtensionEvent
+public abstract class AbstractExtensionEvent implements ExtensionEvent, Serializable
 {
+    private static final long serialVersionUID = 1L;
+
     /**
      * @see #getExtensionId()
      */

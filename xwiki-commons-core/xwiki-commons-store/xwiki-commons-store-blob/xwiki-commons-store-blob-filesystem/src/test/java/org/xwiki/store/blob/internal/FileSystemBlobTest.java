@@ -97,6 +97,13 @@ class FileSystemBlobTest
     }
 
     @Test
+    void toURI()
+    {
+        assertEquals(this.absolutePath.toUri(), this.blob.toURI());
+        assertEquals(this.absolutePath, Path.of(this.blob.toURI()));
+    }
+
+    @Test
     void existsWhenFileExists() throws Exception
     {
         Files.createFile(this.absolutePath);

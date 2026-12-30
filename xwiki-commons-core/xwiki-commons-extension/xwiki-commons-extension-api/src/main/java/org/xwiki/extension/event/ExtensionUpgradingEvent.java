@@ -40,6 +40,8 @@ import org.xwiki.observation.event.BeginEvent;
  */
 public class ExtensionUpgradingEvent extends AbstractExtensionEvent implements BeginEvent
 {
+    private static final long serialVersionUID = 1L;
+
     /**
      * Matches all extensions.
      */

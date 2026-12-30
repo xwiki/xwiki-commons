@@ -36,6 +36,8 @@ import org.xwiki.extension.ExtensionId;
  */
 public class ExtensionInitializedEvent extends AbstractExtensionEvent
 {
+    private static final long serialVersionUID = 1L;
+
     /**
      * Matches all extensions.
      */

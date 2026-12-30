@@ -52,6 +52,9 @@ import org.xwiki.extension.repository.CoreExtensionRepository;
 import org.xwiki.extension.repository.DefaultExtensionRepositoryDescriptor;
 import org.xwiki.extension.repository.InstalledExtensionRepository;
 import org.xwiki.extension.repository.LocalExtensionRepository;
+import org.xwiki.extension.repository.LocalExtensionRepositoryException;
+import org.xwiki.extension.repository.internal.local.DefaultLocalExtension;
+import org.xwiki.extension.repository.internal.local.DefaultLocalExtensionRepository;
 import org.xwiki.extension.version.VersionConstraint;
 
 /**
@@ -540,6 +543,12 @@ public class DefaultInstalledExtensionRepository extends AbstractInstalledExtens
             throw new InstallException(ERROR_MODIFY_DESCRIPTOR, e);
         }
 
+        registerInstalledExtension(installedExtension, namespace, dependency, extensionContext);
+    }
+
+    private void registerInstalledExtension(DefaultInstalledExtension installedExtension, String namespace,
+        boolean dependency, ExtensionPlanContext extensionContext)
+    {
         // VALID
         boolean valid = isValid(installedExtension, namespace, extensionContext);
         // It's not really possible to be sure if a dependency is valid or not at this level so we don't take into
@@ -768,9 +777,10 @@ public class DefaultInstalledExtensionRepository extends AbstractInstalledExtens
         return null;
     }
 
+    // Synchronized because the state on all namespaces is modified and stored as a whole
     @Override
-    public InstalledExtension installExtension(LocalExtension extension, String namespace, boolean dependency,
-        Map<String, Object> properties) throws InstallException
+    public synchronized InstalledExtension installExtension(LocalExtension extension, String namespace,
+        boolean dependency, Map<String, Object> properties) throws InstallException
     {
         DefaultInstalledExtension installedExtension = this.extensions.get(extension.getId());
 
@@ -807,14 +817,83 @@ public class DefaultInstalledExtensionRepository extends AbstractInstalledExtens
         return installedExtension;
     }
 
+    // Synchronized because the state on all namespaces is modified and stored as a whole
     @Override
-    public void uninstallExtension(InstalledExtension extension, String namespace) throws UninstallException
+    public synchronized void uninstallExtension(InstalledExtension extension, String namespace)
+        throws UninstallException
     {
         DefaultInstalledExtension installedExtension =
             (DefaultInstalledExtension) getInstalledExtension(extension.getId().getId(), namespace);
 
         if (installedExtension != null) {
             applyUninstallExtension(installedExtension, namespace);
+        }
+    }
+
+    /**
+     * Register in memory an extension which was installed on the passed namespace by another member of the cluster. Its
+     * properties are read from the storage shared with that other member, in which nothing is written.
+     *
+     * @param extensionId the identifier of the installed extension
+     * @param namespace the namespace on which the extension was installed, or null for the root namespace
+     * @return the installed extension, or null if the storage does not contain it or indicates that it's not installed
+     *     on that namespace (because it was uninstalled in the meantime, for example)
+     * @throws InstallException when failing to read the extension from the storage
+     * @since 19.0.0RC1
+     */
+    public synchronized InstalledExtension loadInstalledExtension(ExtensionId extensionId, String namespace)
+        throws InstallException
+    {
+        LocalExtension localExtension;
+        try {
+            localExtension = ((DefaultLocalExtensionRepository) this.localRepository).reloadExtension(extensionId);
+        } catch (LocalExtensionRepositoryException e) {
+            throw new InstallException("Failed to load installed extension [%s]".formatted(extensionId), e);
+        }
+
+        if (localExtension == null || !DefaultInstalledExtension.isInstalled(localExtension, namespace)) {
+            return null;
+        }
+
+        DefaultInstalledExtension installedExtension = this.extensions.get(extensionId);
+        if (installedExtension == null) {
+            installedExtension = new DefaultInstalledExtension(localExtension, this);
+        }
+
+        if (!installedExtension.isInstalled(namespace) || !installedExtension.isValidated(namespace)) {
+            // Same default as when installing the extension
+            installedExtension.setValid(namespace, true);
+        }
+
+        installedExtension.setProperties(localExtension.getProperties());
+
+        registerInstalledExtension(installedExtension, namespace, installedExtension.isDependency(namespace),
+            new ExtensionPlanContext());
+
+        return installedExtension;
+    }
+
+    /**
+     * Unregister from the memory an extension which was uninstalled from the passed namespace by another member of the
+     * cluster. The storage is neither read nor modified, since the other member is in charge of it.
+     *
+     * @param extensionId the identifier of the uninstalled extension
+     * @param namespace the namespace from which the extension was uninstalled, or null for the root namespace
+     * @since 19.0.0RC1
+     */
+    public synchronized void unloadInstalledExtension(ExtensionId extensionId, String namespace)
+    {
+        DefaultInstalledExtension installedExtension = this.extensions.get(extensionId);
+
+        // Nothing to do on a specific namespace when the extension is installed on the root one
+        if (installedExtension != null && installedExtension.isInstalled(namespace)
+            && (namespace == null || installedExtension.getNamespaces() != null)) {
+            installedExtension.setInstalled(false, namespace);
+            // Those properties would otherwise be written in the storage the next time the extension is modified
+            ((DefaultLocalExtension) installedExtension.getLocalExtension())
+                .setProperties(installedExtension.getProperties());
+
+            removeInstalledExtension(installedExtension, namespace);
         }
     }
 

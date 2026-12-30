@@ -19,12 +19,13 @@
  */
 package org.xwiki.extension.repository.internal.local;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 
 import org.xwiki.extension.LocalExtensionFile;
+import org.xwiki.store.blob.Blob;
+import org.xwiki.store.blob.BlobStoreException;
 
 /**
  * Default implementation of {@link LocalExtensionFile}.
@@ -35,24 +36,30 @@ import org.xwiki.extension.LocalExtensionFile;
 public class DefaultLocalExtensionFile implements LocalExtensionFile
 {
     /**
-     * The filesystem file of the local extension.
+     * The blob holding the local extension file.
      */
-    private File file;
+    private final Blob blob;
+
+    private final LocalExtensionFileResolver fileResolver;
 
     /**
-     * @param file the filesystem file of the local extension
+     * @param blob the blob holding the local extension file
+     * @param fileResolver used to access the blob as a file
+     * @since 19.0.0RC1
      */
-    public DefaultLocalExtensionFile(File file)
+    public DefaultLocalExtensionFile(Blob blob, LocalExtensionFileResolver fileResolver)
     {
-        this.file = file;
+        this.blob = blob;
+        this.fileResolver = fileResolver;
     }
 
     /**
-     * @return the real file
+     * @return the blob holding the local extension file
+     * @since 19.0.0RC1
      */
-    public File getFile()
+    public Blob getBlob()
     {
-        return this.file;
+        return this.blob;
     }
 
     // ExtensionFile
@@ -60,13 +67,21 @@ public class DefaultLocalExtensionFile implements LocalExtensionFile
     @Override
     public long getLength()
     {
-        return getFile().length();
+        try {
+            return getBlob().getSize();
+        } catch (BlobStoreException e) {
+            throw new RuntimeException("Failed to get the size of the blob [%s]".formatted(getBlob()), e);
+        }
     }
 
     @Override
     public InputStream openStream() throws IOException
     {
-        return new FileInputStream(getFile());
+        try {
+            return getBlob().getStream();
+        } catch (BlobStoreException e) {
+            throw new IOException("Failed to open the local extension file stream", e);
+        }
     }
 
     // LocalExtensionFile
@@ -74,12 +89,16 @@ public class DefaultLocalExtensionFile implements LocalExtensionFile
     @Override
     public String getAbsolutePath()
     {
-        return getFile().getAbsolutePath();
+        try {
+            return this.fileResolver.getFile(getBlob()).getAbsolutePath();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to access the blob [%s] as a file".formatted(getBlob()), e);
+        }
     }
 
     @Override
     public String getName()
     {
-        return getFile().getName();
+        return LocalExtensionStorage.getFileName(getBlob().getPath());
     }
 }

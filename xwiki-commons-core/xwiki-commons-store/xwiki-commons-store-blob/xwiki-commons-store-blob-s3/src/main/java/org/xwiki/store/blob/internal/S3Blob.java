@@ -21,6 +21,8 @@ package org.xwiki.store.blob.internal;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.OptionalLong;
 import java.util.Set;
 
@@ -77,6 +79,18 @@ public class S3Blob extends AbstractBlob<S3BlobStore>
         this.bucketName = bucketName;
         this.s3Key = s3Key;
         this.s3Client = s3Client;
+    }
+
+    @Override
+    public URI toURI()
+    {
+        try {
+            // The bucket is passed as an authority, and not as a host, because it can contain characters which are not
+            // valid in a host
+            return new URI("s3", this.bucketName, '/' + this.s3Key, null, null);
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException("Failed to create the URI of the blob [%s]".formatted(getPath()), e);
+        }
     }
 
     @Override

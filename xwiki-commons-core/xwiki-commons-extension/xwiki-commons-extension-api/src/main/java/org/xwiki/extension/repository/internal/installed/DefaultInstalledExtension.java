@@ -165,6 +165,15 @@ public class DefaultInstalledExtension extends AbstractExtension implements Inst
         return this.repository;
     }
 
+    @Override
+    public void setProperties(Map<String, Object> properties)
+    {
+        super.setProperties(properties);
+
+        // The namespaces are stored in the properties
+        this.namespacesCache = null;
+    }
+
     // InstalledExtension
 
     @Override
