@@ -1043,7 +1043,8 @@ public class EmbeddableComponentManager implements NamespacedComponentManager, D
                         SHUTDOWN_LOGGER.debug("Disposing component [{}]...", instance.getClass().getName());
                         ((Disposable) instance).dispose();
                         SHUTDOWN_LOGGER.debug("Component [{}] has been disposed", instance.getClass().getName());
-                    } catch (ComponentLifecycleException e) {
+                    } catch (Exception e) {
+                        // Whatever goes wrong with a component, it must not prevent disposing the other ones.
                         this.logger.error("Failed to dispose component with role type [{}] and role hint [{}]",
                             componentEntry.descriptor.getRoleType(), componentEntry.descriptor.getRoleHint(), e);
                     }
