@@ -221,7 +221,7 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
     {
         Class mapping = getMappingType();
 
-        if (SPECIAL_ROLES.contains(mapping)) {
+        if (isSpecialRole(mapping)) {
             return ReflectionUtils.getTypeClass(ReflectionUtils.getLastTypeGenericArgument(getRoleType()));
         } else {
             return mapping;
@@ -233,7 +233,7 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
     {
         Class mapping = getMappingType();
 
-        if (SPECIAL_ROLES.contains(mapping)) {
+        if (isSpecialRole(mapping)) {
             Type ownerType;
             Class<?> rawType;
             if (getRoleType() instanceof ParameterizedType parameterizedType) {
@@ -248,5 +248,11 @@ public class DefaultComponentDependency<T> extends DefaultComponentRole<T> imple
         } else {
             super.setRoleType(role);
         }
+    }
+
+    private boolean isSpecialRole(Class<?> mapping)
+    {
+        // The mapping is null when the role type is not set yet, which immutable sets do not accept
+        return mapping != null && SPECIAL_ROLES.contains(mapping);
     }
 }
