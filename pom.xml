@@ -146,7 +146,7 @@
     <opentelemetry.version>1.69.1</opentelemetry.version>
 
     <!-- Byte Buddy -->
-    <bytebuddy.version>1.18.17</bytebuddy.version>
+    <bytebuddy.version>1.18.18</bytebuddy.version>
 
     <!-- AspectJ -->
     <aspectj.version>1.9.27</aspectj.version>
