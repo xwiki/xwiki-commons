@@ -19,10 +19,13 @@
  */
 package org.xwiki.extension.repository.aether.internal;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 
 import org.apache.commons.codec.digest.DigestUtils;
@@ -35,6 +38,7 @@ import org.xwiki.extension.repository.DefaultExtensionRepositoryDescriptor;
 import org.xwiki.test.LogLevel;
 import org.xwiki.test.annotation.AllComponents;
 import org.xwiki.test.junit5.LogCaptureExtension;
+import org.xwiki.test.junit5.XWikiTempDir;
 import org.xwiki.test.junit5.mockito.ComponentTest;
 import org.xwiki.test.junit5.mockito.InjectMockComponents;
 
@@ -83,6 +87,9 @@ class ChecksumPolicyTest
     @InjectMockComponents
     private AetherExtensionRepositoryFactory repositoryFactory;
 
+    @XWikiTempDir
+    private File repositoryDirectory;
+
     private String download(URI uri, Map<String, String> properties) throws Exception
     {
         Extension extension =
@@ -92,6 +99,16 @@ class ChecksumPolicyTest
         try (InputStream stream = extension.getFile().openStream()) {
             return IOUtils.toString(stream, StandardCharsets.UTF_8);
         }
+    }
+
+    private URI createFileRepository() throws IOException
+    {
+        Path pom = this.repositoryDirectory.toPath().resolve(BASE_PATH + ".pom");
+        Files.createDirectories(pom.getParent());
+        Files.writeString(pom, POM);
+        Files.writeString(pom.resolveSibling("artifactid-1.0.jar"), CONTENT);
+
+        return this.repositoryDirectory.toURI();
     }
 
     /**
@@ -107,6 +124,23 @@ class ChecksumPolicyTest
         wireMock.register(get(urlEqualTo("/" + BASE_PATH + ".jar.sha1")).willReturn(ok(DigestUtils.sha1Hex("other"))));
 
         return URI.create(wmRuntimeInfo.getHttpBaseUrl());
+    }
+
+    @Test
+    void fileRepositoryIgnoresChecksumsByDefault() throws Exception
+    {
+        // The absence of any warning is validated by the log capture
+        assertEquals(CONTENT, download(createFileRepository(), Map.of()));
+    }
+
+    @Test
+    void fileRepositoryWithWarnPolicy() throws Exception
+    {
+        assertEquals(CONTENT, download(createFileRepository(), Map.of("checksumPolicy", "warn")));
+
+        assertEquals(2, this.logCapture.size());
+        assertTrue(this.logCapture.getMessage(0).startsWith(WARNING));
+        assertTrue(this.logCapture.getMessage(1).startsWith(WARNING));
     }
 
     @Test

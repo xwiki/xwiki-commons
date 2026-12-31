@@ -103,7 +103,7 @@ public class AetherExtensionRepositoryFactory extends AbstractExtensionRepositor
             // Checksum policy
             String checksumPolicy = repositoryDescriptor.getProperty("checksumPolicy");
             if (StringUtils.isEmpty(checksumPolicy)) {
-                checksumPolicy = RepositoryPolicy.CHECKSUM_POLICY_WARN;
+                checksumPolicy = getDefaultChecksumPolicy(repositoryDescriptor);
             }
 
             // Update policy
@@ -132,6 +132,14 @@ public class AetherExtensionRepositoryFactory extends AbstractExtensionRepositor
         } catch (Exception e) {
             throw new ExtensionRepositoryException("Failed to create repository [" + repositoryDescriptor + "]", e);
         }
+    }
+
+    private String getDefaultChecksumPolicy(ExtensionRepositoryDescriptor repositoryDescriptor)
+    {
+        // Maven does not store any checksum in the local repository, so validating them by default in a file based
+        // repository would only produce a warning for each file
+        return "file".equalsIgnoreCase(repositoryDescriptor.getURI().getScheme())
+            ? RepositoryPolicy.CHECKSUM_POLICY_IGNORE : RepositoryPolicy.CHECKSUM_POLICY_WARN;
     }
 
     public File createTemporaryFile(String prefix, String suffix) throws IOException
