@@ -126,6 +126,21 @@ class UnifiedDiffBlockTest
     }
 
     @Test
+    void getStartWhenEmpty()
+    {
+        assertEquals(0, new UnifiedDiffBlock<>().getPreviousStart());
+        assertEquals(0, new UnifiedDiffBlock<>().getNextStart());
+    }
+
+    @Test
+    void getIndex()
+    {
+        assertEquals(3, new UnifiedDiffElement<>(3, 5, UnifiedDiffElement.Type.CONTEXT, "").getIndex());
+        assertEquals(3, new UnifiedDiffElement<>(3, 5, UnifiedDiffElement.Type.DELETED, "").getIndex());
+        assertEquals(5, new UnifiedDiffElement<>(3, 5, UnifiedDiffElement.Type.ADDED, "").getIndex());
+    }
+
+    @Test
     void getNextSize()
     {
         assertEquals(4, getUnidifiedDiffBlock().getNextSize());
