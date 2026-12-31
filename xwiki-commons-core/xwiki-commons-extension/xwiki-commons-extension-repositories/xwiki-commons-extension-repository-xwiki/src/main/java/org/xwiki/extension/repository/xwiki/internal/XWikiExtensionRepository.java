@@ -401,8 +401,21 @@ public class XWikiExtensionRepository extends AbstractExtensionRepository
     private Extension resolve(String id, Version version)
         throws IllegalStateException, IOException, JAXBException, XMLStreamException
     {
-        return new XWikiExtension(this, (ExtensionVersion) getRESTObject(this.extensionVersionUriBuider, id, version),
+        return new XWikiExtension(this, getRESTExtensionVersion(id, version != null ? version.getValue() : null),
             this.licenseManager, this.factory);
+    }
+
+    private ExtensionVersion getRESTExtensionVersion(String id, String version)
+        throws IllegalStateException, IOException, JAXBException, XMLStreamException
+    {
+        // A blank id or version leads to the URL of another resource (e.g. the list of versions when the version is
+        // empty), and no extension can match it anyway
+        if (StringUtils.isBlank(id) || StringUtils.isBlank(version)) {
+            throw new ResourceNotFoundException(
+                "An extension must have an id and a version but got id [%s] and version [%s]".formatted(id, version));
+        }
+
+        return (ExtensionVersion) getRESTObject(this.extensionVersionUriBuider, id, version);
     }
 
     @Override
@@ -579,8 +592,7 @@ public class XWikiExtensionRepository extends AbstractExtensionRepository
     public ExtensionRating getRating(String extensionId, String extensionVersion) throws ResolveException
     {
         try {
-            return new XWikiExtension(this,
-                (ExtensionVersion) getRESTObject(this.extensionVersionUriBuider, extensionId, extensionVersion),
+            return new XWikiExtension(this, getRESTExtensionVersion(extensionId, extensionVersion),
                 this.licenseManager, this.factory).getRating();
         } catch (ResourceNotFoundException e) {
             throw new ExtensionNotFoundException(
