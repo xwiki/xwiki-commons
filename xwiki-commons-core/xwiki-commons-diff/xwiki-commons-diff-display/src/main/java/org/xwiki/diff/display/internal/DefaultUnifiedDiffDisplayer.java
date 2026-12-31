@@ -282,11 +282,13 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
             if (i < nextChunks.size()) {
                 nextChunk = nextChunks.get(i);
             } else {
-                nextChunk = new DefaultChunk<>(previousChunk.getIndex(), Collections.emptyList());
+                // All the next elements are in the preceding chunks.
+                nextChunk = new DefaultChunk<>(delta.getNext().getLastIndex() + 1, Collections.emptyList());
             }
 
             if (previousChunk == null) {
-                previousChunk = new DefaultChunk<>(nextChunk.getIndex(), Collections.emptyList());
+                // All the previous elements are in the preceding chunks.
+                previousChunk = new DefaultChunk<>(delta.getPrevious().getLastIndex() + 1, Collections.emptyList());
             }
 
             if (previousChunk.getElements().isEmpty()) {
@@ -394,10 +396,10 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
                     state.getBlocks().peek().addAll(this.<E, F>getModifiedElements(delta, config));
                     break;
                 case DELETE:
-                    state.getBlocks().peek().addAll(this.<E, F>getElements(delta.getPrevious(), Type.DELETED));
+                    state.getBlocks().peek().addAll(this.<E, F>getDeletedElements(delta));
                     break;
                 case INSERT:
-                    state.getBlocks().peek().addAll(this.<E, F>getElements(delta.getNext(), Type.ADDED));
+                    state.getBlocks().peek().addAll(this.<E, F>getAddedElements(delta));
                     break;
                 default:
                     break;
@@ -407,7 +409,7 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
         }
 
         // Add unmodified elements after the last delta.
-        maybeEndBlock(state, config.getContextSize(), true);
+        maybeEndBlock(state, config.getContextSize(), state.getPrevious().size(), true);
 
         return state.getBlocks();
     }
@@ -429,7 +431,7 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
         if (state.getLastConflict() != conflict
             || state.getLastDelta() == null
             || state.getLastDelta().getPrevious().getLastIndex() < delta.getPrevious().getIndex() - contextSize * 2) {
-            maybeEndBlock(state, contextSize, false);
+            maybeEndBlock(state, contextSize, delta.getPrevious().getIndex(), false);
             state.getBlocks().push(new UnifiedDiffBlock<>());
         }
 
@@ -438,7 +440,9 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
         int lastChangeIndex = state.getLastDelta() == null ? -1 : state.getLastDelta().getPrevious().getLastIndex();
         int end = delta.getPrevious().getIndex();
         int start = Math.max(end - count, lastChangeIndex + 1);
-        state.getBlocks().peek().addAll(this.<E, F>getUnmodifiedElements(state.getPrevious(), start, end));
+        int nextOffset = delta.getNext().getIndex() - delta.getPrevious().getIndex();
+        state.getBlocks().peek()
+            .addAll(this.<E, F>getUnmodifiedElements(state.getPrevious(), start, end, nextOffset));
 
         if (conflict != null && !state.getBlocks().peek().isEmpty()) {
             state.getBlocks().push(new UnifiedDiffBlock<>());
@@ -466,8 +470,8 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
         UnifiedDiffConfiguration<E, F> config)
     {
         List<UnifiedDiffElement<E, F>> elements = new ArrayList<>();
-        elements.addAll(this.<E, F>getElements(delta.getPrevious(), Type.DELETED));
-        elements.addAll(this.<E, F>getElements(delta.getNext(), Type.ADDED));
+        elements.addAll(this.<E, F>getDeletedElements(delta));
+        elements.addAll(this.<E, F>getAddedElements(delta));
 
         // Compute the in-line diff if the number of removed elements equals the number of added elements.
         if (config.getSplitter() != null && delta.getPrevious().size() == delta.getNext().size()) {
@@ -481,19 +485,38 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
     }
 
     /**
-     * @param chunk the modified elements (both added and deleted)
-     * @param changeType the change type
+     * @param delta the change
      * @param <E> the type of composite elements that are compared to produce the first level diff
      * @param <F> the type of sub-elements that are compared to produce the second-level diff when a composite element
      *            is modified
-     * @return the list of corresponding unified diff elements, matching the change type
+     * @return the list of unified diff elements corresponding to the elements deleted by the given change
      */
-    private <E, F> List<UnifiedDiffElement<E, F>> getElements(Chunk<E> chunk, Type changeType)
+    private <E, F> List<UnifiedDiffElement<E, F>> getDeletedElements(Delta<E> delta)
     {
-        int index = chunk.getIndex();
+        int previousIndex = delta.getPrevious().getIndex();
+        int nextIndex = delta.getNext().getIndex();
         List<UnifiedDiffElement<E, F>> elements = new ArrayList<>();
-        for (E element : chunk.getElements()) {
-            elements.add(new UnifiedDiffElement<>(index++, changeType, element));
+        for (E element : delta.getPrevious().getElements()) {
+            elements.add(new UnifiedDiffElement<>(previousIndex++, nextIndex, Type.DELETED, element));
+        }
+        return elements;
+    }
+
+    /**
+     * @param delta the change
+     * @param <E> the type of composite elements that are compared to produce the first level diff
+     * @param <F> the type of sub-elements that are compared to produce the second-level diff when a composite element
+     *            is modified
+     * @return the list of unified diff elements corresponding to the elements added by the given change
+     */
+    private <E, F> List<UnifiedDiffElement<E, F>> getAddedElements(Delta<E> delta)
+    {
+        // The added elements are displayed after the elements they replace.
+        int previousIndex = delta.getPrevious().getLastIndex() + 1;
+        int nextIndex = delta.getNext().getIndex();
+        List<UnifiedDiffElement<E, F>> elements = new ArrayList<>();
+        for (E element : delta.getNext().getElements()) {
+            elements.add(new UnifiedDiffElement<>(previousIndex, nextIndex++, Type.ADDED, element));
         }
         return elements;
     }
@@ -502,17 +525,20 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
      * @param previous the previous version
      * @param start the index of the first unmodified element to return
      * @param end the index to stop at
+     * @param nextOffset what to add to the index of these elements in the previous version to get their index in the
+     *            next version
      * @param <E> the type of composite elements that are compared to produce the first level diff
      * @param <F> the type of sub-elements that are compared to produce the second-level diff when a composite element
      *            is modified
      * @return the list of unmodified elements between the given start and end index
      */
-    private <E, F> List<UnifiedDiffElement<E, F>> getUnmodifiedElements(List<E> previous, int start, int end)
+    private <E, F> List<UnifiedDiffElement<E, F>> getUnmodifiedElements(List<E> previous, int start, int end,
+        int nextOffset)
     {
         List<UnifiedDiffElement<E, F>> unmodifiedElements = new ArrayList<>();
         if (start < previous.size()) {
             for (int i = start; i < Math.min(end, previous.size()); i++) {
-                unmodifiedElements.add(new UnifiedDiffElement<>(i, Type.CONTEXT, previous.get(i)));
+                unmodifiedElements.add(new UnifiedDiffElement<>(i, i + nextOffset, Type.CONTEXT, previous.get(i)));
             }
         }
         return unmodifiedElements;
@@ -523,20 +549,23 @@ public class DefaultUnifiedDiffDisplayer implements UnifiedDiffDisplayer
      *
      * @param state the state of the displayer
      * @param contextSize the number of unmodified elements to display at the end of a block
+     * @param limit the index, in the previous version, where the unmodified elements that follow the last change end
      * @param lastBlock if true, it's actually the last call after all delta, so we might want to display unmodified
      *         elements in a new block if previous one was a conflict block.
      * @param <E> the type of composite elements that are compared to produce the first level diff
      * @param <F> the type of sub-elements that are compared to produce the second-level diff when a composite element
      *            is modified
      */
-    private <E, F> void maybeEndBlock(State<E, F> state, int contextSize, boolean lastBlock)
+    private <E, F> void maybeEndBlock(State<E, F> state, int contextSize, int limit, boolean lastBlock)
     {
         if (!state.getBlocks().isEmpty() && (state.getLastConflict() == null || lastBlock)) {
-            int start = state.getLastDelta().getPrevious().getLastIndex() + 1;
-            int end = Math.min(start + contextSize, state.getPrevious().size());
+            Delta<E> lastDelta = state.getLastDelta();
+            int start = lastDelta.getPrevious().getLastIndex() + 1;
+            int end = Math.min(start + contextSize, limit);
+            int nextOffset = lastDelta.getNext().getLastIndex() - lastDelta.getPrevious().getLastIndex();
 
             List<UnifiedDiffElement<E, F>> unmodifiedElements =
-                this.<E, F>getUnmodifiedElements(state.getPrevious(), start, end);
+                this.<E, F>getUnmodifiedElements(state.getPrevious(), start, end, nextOffset);
             if (!unmodifiedElements.isEmpty() && state.getLastConflict() != null) {
                 state.getBlocks().push(new UnifiedDiffBlock<>());
             }

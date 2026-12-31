@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.xwiki.stability.Unstable;
 
 /**
  * Wraps the elements that are compared to produce a diff, holding information like their index and type of change
@@ -84,9 +85,14 @@ public class UnifiedDiffElement<E, F>
     }
 
     /**
-     * The element index.
+     * The element index in the previous version.
      */
-    private final int index;
+    private final int previousIndex;
+
+    /**
+     * The element index in the next version.
+     */
+    private final int nextIndex;
 
     /**
      * The element type.
@@ -104,7 +110,9 @@ public class UnifiedDiffElement<E, F>
     private List<InlineDiffChunk<F>> chunks;
 
     /**
-     * Creates a new element in a unified diff.
+     * Creates a new element in a unified diff, that has the same index in both versions. Use
+     * {@link #UnifiedDiffElement(int, int, Type, Object)} when the index is not the same, which is the case for the
+     * elements that follow an addition or a deletion.
      *
      * @param index the element index
      * @param type the element type
@@ -112,17 +120,58 @@ public class UnifiedDiffElement<E, F>
      */
     public UnifiedDiffElement(int index, Type type, E value)
     {
-        this.index = index;
+        this(index, index, type, value);
+    }
+
+    /**
+     * Creates a new element in a unified diff.
+     *
+     * @param previousIndex the element index in the previous version, see {@link #getPreviousIndex()}
+     * @param nextIndex the element index in the next version, see {@link #getNextIndex()}
+     * @param type the element type
+     * @param value the wrapped element
+     * @since 19.0.0RC1
+     */
+    @Unstable
+    public UnifiedDiffElement(int previousIndex, int nextIndex, Type type, E value)
+    {
+        this.previousIndex = previousIndex;
+        this.nextIndex = nextIndex;
         this.type = type;
         this.value = value;
     }
 
     /**
-     * @return the element index
+     * @return the element index in the next version if the element was added, its index in the previous version
+     *         otherwise
+     * @see #getPreviousIndex()
+     * @see #getNextIndex()
      */
     public int getIndex()
     {
-        return this.index;
+        return isAdded() ? this.nextIndex : this.previousIndex;
+    }
+
+    /**
+     * @return the 0-based index of this element in the previous version; an added element doesn't exist in the previous
+     *         version, so for it this is the index of the first element that follows the addition
+     * @since 19.0.0RC1
+     */
+    @Unstable
+    public int getPreviousIndex()
+    {
+        return this.previousIndex;
+    }
+
+    /**
+     * @return the 0-based index of this element in the next version; a deleted element doesn't exist in the next
+     *         version, so for it this is the index of the first element that follows the deletion
+     * @since 19.0.0RC1
+     */
+    @Unstable
+    public int getNextIndex()
+    {
+        return this.nextIndex;
     }
 
     /**
@@ -195,7 +244,8 @@ public class UnifiedDiffElement<E, F>
         UnifiedDiffElement<?, ?> that = (UnifiedDiffElement<?, ?>) o;
 
         return new EqualsBuilder()
-            .append(index, that.index)
+            .append(previousIndex, that.previousIndex)
+            .append(nextIndex, that.nextIndex)
             .append(type, that.type)
             .append(value, that.value)
             .append(chunks, that.chunks).isEquals();
@@ -205,7 +255,8 @@ public class UnifiedDiffElement<E, F>
     public int hashCode()
     {
         return new HashCodeBuilder(65, 41)
-            .append(index)
+            .append(previousIndex)
+            .append(nextIndex)
             .append(type)
             .append(value)
             .append(chunks)

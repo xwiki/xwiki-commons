@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ import org.xwiki.diff.DiffResult;
 import org.xwiki.diff.MergeResult;
 import org.xwiki.diff.display.UnifiedDiffBlock;
 import org.xwiki.diff.display.UnifiedDiffConflictElement;
+import org.xwiki.diff.display.UnifiedDiffElement;
 import org.xwiki.diff.internal.DefaultDiffManager;
 import org.xwiki.test.annotation.ComponentList;
 import org.xwiki.test.junit5.mockito.ComponentTest;
@@ -455,6 +457,156 @@ class DefaultUnifiedDiffDisplayerTest
         assertEquals("+Thing\n", unifiedDiffBlocksWithConflicts.get(0).get(3).toString());
 
         assertEquals("-Baz\n", unifiedDiffBlocksWithConflicts.get(1).get(0).toString());
+    }
+
+    @Test
+    void displayIndexesWithLinesAdded() throws Exception
+    {
+        List<String> previous = getNumberedLines(20);
+        List<String> next = new ArrayList<>(previous);
+        next.set(16, "changed");
+        next.addAll(5, List.of("new1", "new2"));
+
+        assertEquals("""
+            @@ -3,6 +3,8 @@
+            3 3  line3
+            4 4  line4
+            5 5  line5
+            . 6 +new1
+            . 7 +new2
+            6 8  line6
+            7 9  line7
+            8 10  line8
+            @@ -14,7 +16,7 @@
+            14 16  line14
+            15 17  line15
+            16 18  line16
+            17 . -line17
+            . 19 +changed
+            18 20  line18
+            19 21  line19
+            20 22  line20
+            """, displayIndexes(this.unifiedDiffDisplayer.display(getDiffManager().diff(previous, next, null))));
+    }
+
+    @Test
+    void displayIndexesWithLinesDeleted() throws Exception
+    {
+        List<String> previous = getNumberedLines(12);
+        List<String> next = new ArrayList<>(previous);
+        // Two changes that share the same context.
+        next.remove(8);
+        next.subList(3, 5).clear();
+
+        assertEquals("""
+            @@ -1,12 +1,9 @@
+            1 1  line1
+            2 2  line2
+            3 3  line3
+            4 . -line4
+            5 . -line5
+            6 4  line6
+            7 5  line7
+            8 6  line8
+            9 . -line9
+            10 7  line10
+            11 8  line11
+            12 9  line12
+            """, displayIndexes(this.unifiedDiffDisplayer.display(getDiffManager().diff(previous, next, null))));
+    }
+
+    @Test
+    void displayIndexesWithConflictOnAddedLine() throws Exception
+    {
+        List<String> previous = getNumberedLines(8);
+        List<String> next = new ArrayList<>(previous);
+        next.add(6, "from next");
+        next.addAll(1, List.of("new1", "new2"));
+        List<String> current = new ArrayList<>(previous);
+        current.add(6, "from current");
+
+        MergeResult<String> mergeResult = getDiffManager().merge(previous, next, current, null);
+        assertEquals(1, mergeResult.getConflicts().size());
+
+        // The conflict block contains only an added line, but it still has a position in the previous version.
+        assertEquals("""
+            @@ -1,4 +1,6 @@
+            1 1  line1
+            . 2 +new1
+            . 3 +new2
+            2 4  line2
+            3 5  line3
+            4 6  line4
+            @@ -4,3 +6,3 @@
+            4 6  line4
+            5 7  line5
+            6 8  line6
+            @@ -7,0 +9,1 @@ conflict
+            . 9 +from next
+            @@ -7,2 +10,2 @@
+            7 10  line7
+            8 11  line8
+            """, displayIndexes(this.unifiedDiffDisplayer.display(getDiffManager().diff(previous, next, null),
+                mergeResult.getConflicts())));
+    }
+
+    @Test
+    void displayIndexesWithChangeSplitByConflict() throws Exception
+    {
+        // The change is split in two because the conflict concerns only its first line, and the second part has only
+        // deleted lines.
+        List<String> previous = List.of("Foo", "Bar", "Baz", "same");
+        List<String> next = List.of("Other", "same");
+        MergeResult<String> mergeResult =
+            getDiffManager().merge(List.of("Foo", "same"), List.of("Other", "same"), List.of("Any", "same"), null);
+        assertEquals(1, mergeResult.getConflicts().size());
+
+        assertEquals("""
+            @@ -1,1 +1,1 @@ conflict
+            1 . -Foo
+            . 1 +Other
+            @@ -2,3 +2,1 @@
+            2 . -Bar
+            3 . -Baz
+            4 2  same
+            """, displayIndexes(this.unifiedDiffDisplayer.display(getDiffManager().diff(previous, next, null),
+                mergeResult.getConflicts())));
+
+        // The second part has only added lines.
+        assertEquals("""
+            @@ -1,1 +1,1 @@ conflict
+            1 . -Other
+            . 1 +Foo
+            @@ -2,1 +2,3 @@
+            . 2 +Bar
+            . 3 +Baz
+            2 4  same
+            """, displayIndexes(this.unifiedDiffDisplayer.display(getDiffManager().diff(next, previous, null),
+                mergeResult.getConflicts())));
+    }
+
+    private static List<String> getNumberedLines(int count)
+    {
+        return IntStream.rangeClosed(1, count).mapToObj(i -> "line" + i).toList();
+    }
+
+    /**
+     * Displays the 1-based indexes of each element in the previous and in the next version, the way a diff viewer does.
+     */
+    private String displayIndexes(List<UnifiedDiffBlock<String, Object>> blocks)
+    {
+        StringBuilder result = new StringBuilder();
+        for (UnifiedDiffBlock<String, Object> block : blocks) {
+            result.append(String.format("@@ -%s,%s +%s,%s @@%s\n", block.getPreviousStart() + 1,
+                block.getPreviousSize(), block.getNextStart() + 1, block.getNextSize(),
+                block.isConflicting() ? " conflict" : ""));
+            for (UnifiedDiffElement<String, Object> element : block) {
+                result.append(element.isAdded() ? "." : element.getPreviousIndex() + 1).append(' ');
+                result.append(element.isDeleted() ? "." : element.getNextIndex() + 1).append(' ');
+                result.append(element);
+            }
+        }
+        return result.toString();
     }
 
     /**

@@ -43,17 +43,12 @@ public class UnifiedDiffBlock<E, F> extends ArrayList<UnifiedDiffElement<E, F>>
     private UnifiedDiffConflictElement<E> conflict;
 
     /**
-     * @return the index where this block starts in the previous version; since blocks are most of the time not empty,
-     *         the returned value is the index of the first unmodified or removed element in this group
+     * @return the index where this block starts in the previous version, i.e. the previous index of its first element,
+     *         or 0 if the block is empty
      */
     public int getPreviousStart()
     {
-        for (UnifiedDiffElement<E, F> element : this) {
-            if (!element.isAdded()) {
-                return element.getIndex();
-            }
-        }
-        return 0;
+        return isEmpty() ? 0 : get(0).getPreviousIndex();
     }
 
     /**
@@ -72,17 +67,12 @@ public class UnifiedDiffBlock<E, F> extends ArrayList<UnifiedDiffElement<E, F>>
     }
 
     /**
-     * @return the index where this block starts in the next version; since blocks are most of the time not empty, the
-     *         returned value is the index of the first unmodified or added element in this group
+     * @return the index where this block starts in the next version, i.e. the next index of its first element, or 0 if
+     *         the block is empty
      */
     public int getNextStart()
     {
-        for (UnifiedDiffElement<E, F> element : this) {
-            if (!element.isDeleted()) {
-                return element.getIndex();
-            }
-        }
-        return 0;
+        return isEmpty() ? 0 : get(0).getNextIndex();
     }
 
     /**

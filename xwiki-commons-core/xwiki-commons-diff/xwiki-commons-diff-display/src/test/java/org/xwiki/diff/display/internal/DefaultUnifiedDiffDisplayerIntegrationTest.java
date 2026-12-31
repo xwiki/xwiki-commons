@@ -28,6 +28,8 @@ import java.util.List;
 
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.xwiki.component.manager.ComponentLookupException;
 import org.xwiki.diff.Chunk;
 import org.xwiki.diff.Conflict;
@@ -38,6 +40,7 @@ import org.xwiki.diff.DiffResult;
 import org.xwiki.diff.MergeConfiguration;
 import org.xwiki.diff.MergeResult;
 import org.xwiki.diff.display.UnifiedDiffBlock;
+import org.xwiki.diff.display.UnifiedDiffElement;
 import org.xwiki.diff.internal.ChangeDelta;
 import org.xwiki.diff.internal.DefaultChunk;
 import org.xwiki.diff.internal.DefaultConflict;
@@ -97,11 +100,46 @@ class DefaultUnifiedDiffDisplayerIntegrationTest
         DiffResult<String> diffResult = diffManager.diff(current, mergeResult.getMerged(), new DiffConfiguration<>());
         List<UnifiedDiffBlock<String, Object>> diffBlocks =
             this.defaultUnifiedDiffDisplayer.display(diffResult, mergeResult.getConflicts());
-        assertEquals(12, diffBlocks.size());
+        assertEquals(11, diffBlocks.size());
 
         diffBlocks =
             this.defaultUnifiedDiffDisplayer.display(diffResult, Collections.emptyList());
         assertEquals(4, diffBlocks.size());
+    }
+
+    /**
+     * Verify that each displayed line is the line found at the given indexes, and that no line is skipped or displayed
+     * out of order inside a block, even when the changes are split to isolate the conflicts.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 3, 4, 5, 6, 7, 8, 9})
+    void displayWithConflictsHasConsistentIndexes(int testNumber) throws Exception
+    {
+        String directory = "integration" + testNumber;
+        List<String> previous = readLines(String.format("%s/previous.txt", directory));
+        List<String> current = readLines(String.format("%s/current.txt", directory));
+        List<String> next = readLines(String.format("%s/next.txt", directory));
+
+        MergeResult<String> mergeResult = getDiffManager().merge(previous, next, current, null);
+        List<String> merged = mergeResult.getMerged();
+        DiffResult<String> diffResult = getDiffManager().diff(current, merged, null);
+        List<UnifiedDiffBlock<String, Object>> blocks =
+            this.defaultUnifiedDiffDisplayer.display(diffResult, mergeResult.getConflicts());
+
+        for (UnifiedDiffBlock<String, Object> block : blocks) {
+            int previousIndex = block.getPreviousStart();
+            int nextIndex = block.getNextStart();
+            for (UnifiedDiffElement<String, Object> element : block) {
+                assertEquals(previousIndex, element.getPreviousIndex());
+                assertEquals(nextIndex, element.getNextIndex());
+                if (!element.isAdded()) {
+                    assertEquals(current.get(previousIndex++), element.getValue());
+                }
+                if (!element.isDeleted()) {
+                    assertEquals(merged.get(nextIndex++), element.getValue());
+                }
+            }
+        }
     }
 
     private Delta<String> createExpectedDelta(Delta.Type type, int indexPrevious, List<String> previousLines,
