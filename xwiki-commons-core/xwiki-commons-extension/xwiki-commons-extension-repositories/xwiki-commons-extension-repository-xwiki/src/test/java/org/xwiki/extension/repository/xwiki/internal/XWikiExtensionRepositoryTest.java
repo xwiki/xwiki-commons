@@ -37,9 +37,13 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.xwiki.extension.DefaultExtensionDependency;
 import org.xwiki.extension.Extension;
 import org.xwiki.extension.ExtensionId;
 import org.xwiki.extension.ExtensionLicenseManager;
+import org.xwiki.extension.ExtensionNotFoundException;
 import org.xwiki.extension.internal.ExtensionFactory;
 import org.xwiki.extension.repository.ExtensionRepositoryDescriptor;
 import org.xwiki.extension.repository.http.internal.HttpClientFactory;
@@ -50,10 +54,12 @@ import org.xwiki.extension.repository.xwiki.model.jaxb.ExtensionVersions;
 import org.xwiki.extension.repository.xwiki.model.jaxb.ExtensionsSearchResult;
 import org.xwiki.extension.version.Version;
 import org.xwiki.extension.version.internal.DefaultVersion;
+import org.xwiki.extension.version.internal.DefaultVersionConstraint;
 import org.xwiki.test.LogLevel;
 import org.xwiki.test.junit5.LogCaptureExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -153,6 +159,42 @@ class XWikiExtensionRepositoryTest
             + " repository [descriptor]: an extension must have an id and a version", this.logCapture.getMessage(0));
         assertEquals("Skipping the extension with id [null] and version [2.0] returned by the search in"
             + " repository [descriptor]: an extension must have an id and a version", this.logCapture.getMessage(1));
+    }
+
+    @Test
+    void resolve() throws Exception
+    {
+        when(this.unmarshaller.unmarshal(any(XMLStreamReader.class))).thenReturn(createRestExtension("foo", "1.0"));
+
+        ExtensionId extensionId = new ExtensionId("foo", "1.0");
+        assertEquals(extensionId, this.repository.resolve(extensionId).getId());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "foo, ''",
+        "foo, ' '",
+        "'', 1.0",
+        "' ', 1.0"
+    })
+    void resolveWithBlankIdOrVersion(String id, String version) throws Exception
+    {
+        // The remote repository answers with the list of versions when the version is empty.
+        when(this.unmarshaller.unmarshal(any(XMLStreamReader.class))).thenReturn(new ExtensionVersions());
+
+        ExtensionId extensionId = new ExtensionId(id, version);
+        assertThrows(ExtensionNotFoundException.class, () -> this.repository.resolve(extensionId));
+        DefaultExtensionDependency dependency =
+            new DefaultExtensionDependency(id, new DefaultVersionConstraint(version));
+        assertThrows(ExtensionNotFoundException.class, () -> this.repository.resolve(dependency));
+        assertThrows(ExtensionNotFoundException.class, () -> this.repository.getRating(id, version));
+    }
+
+    @Test
+    void resolveWithNullVersion()
+    {
+        ExtensionId extensionId = new ExtensionId("foo", (Version) null);
+        assertThrows(ExtensionNotFoundException.class, () -> this.repository.resolve(extensionId));
     }
 
     private ExtensionVersion createRestExtension(String id, String version)
