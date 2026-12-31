@@ -67,7 +67,6 @@ import org.eclipse.aether.impl.RepositoryConnectorProvider;
 import org.eclipse.aether.impl.VersionRangeResolver;
 import org.eclipse.aether.impl.VersionResolver;
 import org.eclipse.aether.repository.RemoteRepository;
-import org.eclipse.aether.repository.RepositoryPolicy;
 import org.eclipse.aether.resolution.ArtifactRequest;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
@@ -318,7 +317,7 @@ public class AetherExtensionRepository extends AbstractExtensionRepository
             download.setArtifact(artifact);
             download.setRepositories(repositories);
             download.setFile(file);
-            download.setChecksumPolicy(RepositoryPolicy.CHECKSUM_POLICY_WARN);
+            download.setChecksumPolicy(getChecksumPolicy(artifact, repository, session));
 
             try (RepositoryConnector connector =
                 getRepositoryConnectorProvider().newRepositoryConnector(session, repository)) {
@@ -342,6 +341,13 @@ public class AetherExtensionRepository extends AbstractExtensionRepository
         }
 
         throw new IOException("Failed to download file for artifact [" + artifact + "]", exception);
+    }
+
+    private String getChecksumPolicy(Artifact artifact, RemoteRepository repository, RepositorySystemSession session)
+    {
+        boolean snapshot = artifact.isSnapshot();
+
+        return this.remoteRepositoryManager.getPolicy(session, repository, !snapshot, snapshot).getChecksumPolicy();
     }
 
     @Override
