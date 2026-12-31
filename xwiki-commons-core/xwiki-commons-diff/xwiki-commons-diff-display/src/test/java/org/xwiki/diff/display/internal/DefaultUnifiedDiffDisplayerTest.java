@@ -597,9 +597,9 @@ class DefaultUnifiedDiffDisplayerTest
     {
         StringBuilder result = new StringBuilder();
         for (UnifiedDiffBlock<String, Object> block : blocks) {
-            result.append(String.format("@@ -%s,%s +%s,%s @@%s\n", block.getPreviousStart() + 1,
+            result.append(String.format("@@ -%s,%s +%s,%s @@%s", block.getPreviousStart() + 1,
                 block.getPreviousSize(), block.getNextStart() + 1, block.getNextSize(),
-                block.isConflicting() ? " conflict" : ""));
+                block.isConflicting() ? " conflict" : "")).append('\n');
             for (UnifiedDiffElement<String, Object> element : block) {
                 result.append(element.isAdded() ? "." : element.getPreviousIndex() + 1).append(' ');
                 result.append(element.isDeleted() ? "." : element.getNextIndex() + 1).append(' ');
